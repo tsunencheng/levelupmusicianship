@@ -726,26 +726,15 @@
   }
 
   function bassClefGlyph(originX, topLineY){
-    // Bass clef drawn as SVG paths so positioning is exact regardless of font.
-    // Staff lines: topLineY, topLineY+18, topLineY+36, topLineY+54, topLineY+72
-    // Convention: the two dots straddle the 4th line (F3, topLineY+54),
-    //   sitting in the spaces above and below it (topLineY+45 and topLineY+63).
-    //   The hook curl starts just above the top line.
-    // We draw everything in a local coord system then translate.
-    // Local y=0 = topLineY. Staff lines at y=0,18,36,54,72.
-    const x = originX;
-    const y = topLineY;
-    const col = '#27331f';
-
-    // The main body: a backwards-C / hook curl that starts just above the
-    // top line (y≈-8), curls around to the left, then sweeps down as a
-    // long tail through all 5 lines and below.
-    // Dots straddle the 4th line (y=54): one at y=45, one at y=63.
-    const fontSize = 88;
-    const baselineOffset = 77;
-    return `<text x="${originX}" y="${topLineY + baselineOffset}"
-        font-family="'Noto Music', 'Bravura Text', serif"
-        font-size="${fontSize}" fill="#27331f" text-anchor="start">&#x1D122;</text>`;
+    // Bass (F) clef outline from Noto Music (SIL OFL), drawn as an SVG path so
+    // positioning is exact and doesn't depend on the web font loading.
+    // Glyph units: 250 per staff space, bottom staff line at 0. The extra
+    // translate/scale lifts the clef so its two dots sit either side of the
+    // F line (2nd line from the top, topLineY + 18).
+    const k = STAFF_LINE_GAP / 250;
+    const bottomY = topLineY + 4 * STAFF_LINE_GAP;
+    return `<path transform="translate(${originX} ${bottomY}) scale(${k} ${-k}) translate(50 750) scale(1.1364) translate(-50 -644.5)"
+        fill="#27331f" d="M50 123Q216 231 288 301Q336 348 373.0 408.5Q410 469 431.5 536.0Q453 603 453 669Q453 728 435.0 773.5Q417 819 383.0 845.0Q349 871 302 871Q284 871 264.5 867.0Q245 863 224 855Q181 839 158.0 813.5Q135 788 135 765Q135 756 143.0 752.0Q151 748 158 748Q168 748 183 752Q190 754 196.5 755.0Q203 756 210 756Q248 756 272.0 733.5Q296 711 296 674Q296 638 266.0 612.0Q236 586 195 586Q146 586 111.0 617.0Q76 648 76 697Q76 756 109.0 802.0Q142 848 198.5 874.0Q255 900 324 900Q400 900 460.0 867.0Q520 834 555.5 776.5Q591 719 591 646Q591 551 538 464Q511 419 476.5 379.0Q442 339 389.0 297.5Q336 256 256.0 208.0Q176 160 57 101ZM687 809Q710 809 726.0 793.0Q742 777 742 754Q742 731 726.0 715.5Q710 700 687 700Q664 700 648.0 715.5Q632 731 632 754Q632 777 648.0 793.0Q664 809 687 809ZM687 589Q710 589 726.0 573.0Q742 557 742 534Q742 511 726.0 495.5Q710 480 687 480Q664 480 648.0 495.5Q632 511 632 534Q632 557 648.0 573.0Q664 589 687 589Z"/>`;
   }
 
   /* ---------------------------------------------------------
