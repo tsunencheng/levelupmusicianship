@@ -107,6 +107,9 @@ button{cursor:pointer}
 .lab{border-top:1.5px solid var(--paper-ink);padding:6px 30px 6px 10px;display:flex;flex-direction:column;gap:4px;position:relative}
 .lab-top{display:flex;align-items:center;gap:6px}
 .lab-name{font-family:var(--display);font-size:17px;color:#5B1F92;flex:1}
+.lab select{width:100%;border:0;border-bottom:1px solid #9A917F;background:transparent;color:var(--paper-ink);font-size:13px;font-weight:800;padding:1px 0;border-radius:0;cursor:pointer}
+.lab select:focus{outline:none;border-bottom-color:#7F2CCB;background:#F7F1FF}
+.lab select option{color:#2B2620;background:#fff}
 .lab input{width:100%;border:0;border-bottom:1px solid #9A917F;background:transparent;color:var(--paper-ink);font-size:13px;font-weight:700;padding:1px 2px;border-radius:0}
 .lab input::placeholder{color:#8F8676;font-weight:600}
 .lab input:focus{outline:none;border-bottom-color:#7F2CCB;background:#F7F1FF}
@@ -138,6 +141,13 @@ button{cursor:pointer}
 .legend-table .edit:hover{border-color:var(--paper-ink)}
 .legend-table .empty{color:var(--paper-dim);font-weight:700;padding:14px 10px}
 .legend-table .warn{color:#B3261E}
+.legend-table td.give{width:230px}
+.give-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mic{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:8px;padding:6px 10px;font-weight:800;background:#E4572E;color:#fff;box-shadow:0 2px 0 #8E2A12}
+.mic:hover{background:#F06A42}
+.mic.on{animation:blink 1s steps(2) infinite}
+.mic svg{width:15px;height:15px}
+.give small{display:block;color:var(--paper-dim);font-weight:700;font-size:12px;margin-top:3px}
 .table-scroll{overflow-x:auto;border-radius:10px}
 textarea.perf{width:100%;min-height:80px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--paper-ink);padding:10px 12px;font-weight:600;resize:vertical}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 20px}
@@ -309,9 +319,10 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
   <section class="panel" aria-labelledby="legHead">
     <h2 id="legHead">Sound / Technique Legend</h2>
     <h3>Example symbols (use these or invent your own)</h3>
-    <div class="table-scroll"><table class="legend-table"><thead><tr><th>Symbol</th><th>What it means</th><th>How to draw it</th><th>Sound</th><th></th></tr></thead><tbody id="legB"></tbody></table></div>
-    <h3>My symbols (you may use sounds discovered in the expressive techniques activity)</h3>
-    <div class="table-scroll"><table class="legend-table"><thead><tr><th>Symbol</th><th>What it means</th><th>How to perform it</th><th>Sound</th><th></th></tr></thead><tbody id="legC"></tbody></table></div>
+    <div class="table-scroll"><table class="legend-table"><thead><tr><th>Symbol</th><th>What it means</th><th>How to draw it</th><th></th></tr></thead><tbody id="legB"></tbody></table></div>
+    <h3>Invent your own symbols</h3>
+    <p class="note">Draw a symbol, then give it a sound by recording it with your laptop microphone. Without a recording, it plays the instrument of the part you draw it on.</p>
+    <div class="table-scroll"><table class="legend-table"><thead><tr><th>Symbol</th><th>What it means</th><th>How to perform it</th><th>Give it a sound</th><th></th></tr></thead><tbody id="legC"></tbody></table></div>
     <div><button class="btn gold" id="btnNewSym" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Make a new symbol</button></div>
     <h3><label for="perf">Performance instructions</label></h3>
@@ -346,16 +357,8 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
         </div>
         <label class="lbl">Words above it (optional, for vocal sounds)<input type="text" id="edLabel" maxlength="14" placeholder="e.g. shhh"></label>
         <div><span class="lbl">Colour (for when you add colour)</span><div class="swatches" id="edSwatches"></div></div>
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" data-tab="synth" aria-selected="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg>Computer sounds</button>
-          <button type="button" role="tab" data-tab="rec" aria-selected="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record or upload</button>
-        </div>
-        <div id="tabSynth" class="ed-col">
-          <label class="lbl">Sound<select id="edInst"></select></label>
-        </div>
-        <div id="tabRec" class="ed-col" hidden>
+        <div id="tabRec" class="ed-col">
+          <span class="lbl">Give it a sound (optional)</span>
           <div class="rec-box">
             <div class="rec-row">
               <button class="btn rec-btn" type="button" id="edRec">
@@ -367,9 +370,10 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
               <label class="btn ghost" for="edFile" style="cursor:pointer">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>Upload a sound file</label>
               <input type="file" id="edFile" accept="audio/*" hidden>
+              <button class="btn ghost" type="button" id="edRecClear" hidden>Remove sound</button>
               <label class="note" style="display:flex;gap:6px;align-items:center;font-weight:800"><input type="checkbox" id="edRev" style="width:18px;height:18px;accent-color:var(--gold)">Play it backwards</label>
             </div>
-            <p class="note" id="edRecStatus">Record up to 10 seconds. Allow the microphone when the browser asks.</p>
+            <p class="note" id="edRecStatus"></p>
           </div>
         </div>
         <label class="lbl">Pitch<select id="edPitch">
@@ -378,9 +382,7 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
           <option value="fixed">Pitch stays the same</option>
         </select></label>
         <div class="sliders">
-          <label>Brightness<input type="range" id="sBright" min="0" max="1" step="0.01"></label>
           <label>Fade in<input type="range" id="sAttack" min="0" max="1" step="0.01"></label>
-          <label id="sLenLbl">Length<input type="range" id="sLen" min="0" max="1" step="0.01"></label>
           <label>Wobble (vibrato)<input type="range" id="sWobble" min="0" max="1" step="0.01"></label>
           <label>Echo<input type="range" id="sEcho" min="0" max="1" step="0.01"></label>
         </div>
@@ -405,9 +407,9 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
     <div class="dlg-head"><h2 id="helpTitle">How it works</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <ol>
       <li>Fill in the <b>title</b>, <b>composer(s)</b> and <b>tempo/feel</b> at the top.</li>
-      <li>Down the left, write the <b>instrument or voice</b> and the <b>sound or technique</b> for each part.</li>
+      <li>Down the left, choose the <b>instrument or voice</b> for each part and write the <b>sound or technique</b>.</li>
       <li>Pick a symbol under <b>Draw with</b>, choose a <b>dynamic</b>, then draw on a part. Higher in the box is a higher pitch. Further across is later in time.</li>
-      <li>Use <b>Make a new symbol</b> to invent your own: draw the symbol, then shape a computer sound, record a sound with the microphone or upload one.</li>
+      <li><b>Invent your own symbols</b> under the legend: draw the symbol, then <b>give it a sound</b> by recording it with your laptop microphone. Without a recording, it plays the instrument of its part.</li>
       <li>Press <b>Play</b> to hear your soundscape. Use <b>M</b> (mute) and <b>S</b> (solo) to listen to one part at a time.</li>
       <li>When your score is finished, switch from <b>Pencil</b> to <b>Colour</b>.</li>
       <li><b>Download MP3</b> to keep the recording. <b>Save project file</b> (in the ... menu) lets you keep working on it next lesson.</li>
@@ -431,18 +433,18 @@ const DYNG = [0.1, 0.17, 0.27, 0.4, 0.58, 0.8];
 const PENTA = [0, 2, 4, 7, 9];
 const COLOURS = ['#E4572E','#2E86AB','#8E44AD','#3A9D5D','#D4A017','#E84A8A','#1B998B','#F28C28','#5D5FEF','#8B5E34'];
 const INST = {
-  marimba:{name:'Marimba', kind:'perc', range:[55,84]},
-  piano:{name:'Piano', kind:'perc', range:[45,84]},
+  piano:{name:'Piano / keyboard', kind:'perc', range:[45,84]},
+  marimba:{name:'Xylophone / marimba', kind:'perc', range:[55,84]},
   bells:{name:'Glockenspiel', kind:'perc', range:[72,96]},
-  pluck:{name:'Plucked string', kind:'perc', range:[40,76]},
+  pluck:{name:'Guitar / ukulele', kind:'perc', range:[40,76]},
+  flute:{name:'Flute / recorder', kind:'sus', range:[62,91]},
+  strings:{name:'Violin / strings', kind:'sus', range:[43,79]},
+  voice:{name:'Voice', kind:'sus', range:[50,74]},
+  drone:{name:'Synthesiser', kind:'sus', range:[36,60]},
   drum:{name:'Hand drum', kind:'perc', range:[38,62]},
-  block:{name:'Woodblock / click', kind:'perc', range:[64,88]},
-  shaker:{name:'Shaker / rain', kind:'perc', range:[60,96]},
-  flute:{name:'Flute', kind:'sus', range:[62,91]},
-  strings:{name:'Strings', kind:'sus', range:[43,79]},
-  voice:{name:'Voice (ooo)', kind:'sus', range:[50,74]},
-  drone:{name:'Synth drone', kind:'sus', range:[36,60]},
-  wind:{name:'Wind / breath', kind:'sus', range:[55,96]}
+  block:{name:'Woodblock / claves', kind:'perc', range:[64,88]},
+  shaker:{name:'Shaker / maracas', kind:'perc', range:[60,96]},
+  wind:{name:'Wind / breath sounds', kind:'sus', range:[55,96]}
 };
 const STYLES = {
   stamp:{name:'Stamp', tip:'Click to place your drawing'},
@@ -453,26 +455,24 @@ const STYLES = {
 };
 const CHECKS = [
   'My composition has a title',
-  '3 to 4 parts, labelled down the left side',
   'Duration is shown (short / long sounds)',
   'Dynamics are shown (pp to ff, louder / softer)',
   'Tempo / feel is written at the top of your score',
-  'Texture is shown (thin to thick: when parts play alone or together)',
-  'Expressive techniques are explained in the legend',
-  'Add colour to your score once it is complete'
+  'Texture is shown (thin to thick: when parts play alone or together)'
 ];
+const DEF_INST = ['marimba', 'flute', 'strings', 'shaker'];
 function builtins(){
   return [
     {id:'b-dots', builtin:true, name:'Dots', meaning:'Short, separate sounds (tap, click, pluck)', how:'Click to place a dot, or drag to place a row of dots.', style:'dots', label:'', color:'#E4572E', strokes:[], src:'synth', inst:'marimba', pitch:'steps', rev:false, rec:null, p:{bright:0.5, attack:0, len:0.4, wobble:0, echo:0.15}},
     {id:'b-line', builtin:true, name:'Long line', meaning:'Long, sustained sound: it lasts as long as the line', how:'Drag across the part. Make the line rise or fall to slide the pitch.', style:'line', label:'', color:'#2E86AB', strokes:[], src:'synth', inst:'flute', pitch:'slide', rev:false, rec:null, p:{bright:0.4, attack:0.25, len:0.3, wobble:0.3, echo:0.2}},
     {id:'b-wavy', builtin:true, name:'Wavy line', meaning:'Tremolo / trill / shake: fast repeated or wobbling sound', how:'Drag across the part to draw a shaking sound.', style:'wavy', label:'', color:'#8E44AD', strokes:[], src:'synth', inst:'strings', pitch:'slide', rev:false, rec:null, p:{bright:0.5, attack:0.2, len:0.3, wobble:0.2, echo:0.1}},
     {id:'b-scatter', builtin:true, name:'Scattered dots', meaning:'Random scattered sounds (e.g. rain, crackling)', how:'Drag over an area to scatter sounds across it.', style:'scatter', label:'', color:'#3A9D5D', strokes:[], src:'synth', inst:'shaker', pitch:'slide', rev:false, rec:null, p:{bright:0.6, attack:0, len:0.3, wobble:0, echo:0.1}},
-    {id:'b-vocal', builtin:true, name:'Vocal sound', meaning:'Vocal sound (not lyrics), e.g. hum, ooo, tss, whistle', how:'Drag to draw it. Change the words above it with Edit, or record your own voice.', style:'line', label:'ooo', color:'#D4A017', strokes:[], src:'synth', inst:'voice', pitch:'slide', rev:false, rec:null, p:{bright:0.5, attack:0.3, len:0.35, wobble:0.35, echo:0.2}}
+    {id:'b-vocal', builtin:true, name:'Vocal sound', meaning:'Vocal sound (not lyrics), e.g. hum, ooo, tss, whistle', how:'Drag to draw it. Change the words above it with Edit.', style:'line', label:'ooo', color:'#D4A017', strokes:[], src:'synth', inst:'voice', fixedInst:'voice', pitch:'slide', rev:false, rec:null, p:{bright:0.5, attack:0.3, len:0.35, wobble:0.35, echo:0.2}}
   ];
 }
 function newProject(){
   return {v:1, title:'', composer:'', tempo:'', parts:4,
-    partInfo:[0,1,2,3].map(()=>({inst:'', tech:''})),
+    partInfo:[0,1,2,3].map(i=>({inst:DEF_INST[i], tech:''})),
     mute:[false,false,false,false], solo:[false,false,false,false],
     marks:[], symbols:builtins(), perf:'', checks:{}, colour:false, next:1};
 }
@@ -518,11 +518,12 @@ function normalise(obj){
   const p = Object.assign(newProject(), obj || {});
   p.parts = p.parts === 3 ? 3 : 4;
   while(p.partInfo.length < 4) p.partInfo.push({inst:'', tech:''});
+  p.partInfo.forEach((pi, i) => { if(!INST[pi.inst]) pi.inst = DEF_INST[i]; });
   ['mute','solo'].forEach(k => { if(!Array.isArray(p[k])) p[k] = [false,false,false,false]; });
   if(!Array.isArray(p.marks)) p.marks = [];
   if(!Array.isArray(p.symbols)) p.symbols = [];
   const b = builtins();
-  b.forEach(bs => { if(!p.symbols.some(s => s.id === bs.id)) p.symbols.unshift(bs); });
+  b.forEach(bs => { const ex = p.symbols.find(s => s.id === bs.id); if(!ex) p.symbols.unshift(bs); else ex.fixedInst = bs.fixedInst; });
   p.symbols.forEach(s => { s.p = Object.assign({bright:0.5, attack:0, len:0.4, wobble:0, echo:0}, s.p || {}); if(!INST[s.inst]) s.inst = 'marimba'; if(!STYLES[s.style]) s.style = 'dots'; if(!Array.isArray(s.strokes)) s.strokes = []; });
   p.symbols.sort((a, c) => (c.builtin ? 1 : 0) - (a.builtin ? 1 : 0));
   p.marks = p.marks.filter(m => p.symbols.some(s => s.id === m.sym));
@@ -795,6 +796,13 @@ function recPlay(S, sym, dest, when, dur, midiAt, steps, g0, g1, trem, p, loop){
   }
 }
 
+/* mapping a mark to sound: a recording if the symbol has one, otherwise the part's instrument */
+function hasRec(sym){ return sym.src === 'rec' && !!(sym._buf || (sym.rec && sym.rec.data)); }
+function soundFor(sym, part){
+  if(hasRec(sym)) return sym;
+  const pi = P.partInfo[part] || P.partInfo[0];
+  return Object.assign({}, sym, {src:'synth', inst: sym.fixedInst || (pi && INST[pi.inst] ? pi.inst : 'marimba')});
+}
 /* mapping a mark to sound */
 function yToMidi(sym, y){
   let lo, hi;
@@ -813,8 +821,9 @@ function yAtCurve(pts, t){
   return pts[pts.length - 1][1];
 }
 function scheduleMark(S, mark, from, base, symOverride){
-  const sym = symOverride || symById(mark.sym); if(!sym) return;
+  const sym0 = symOverride || symById(mark.sym); if(!sym0) return;
   if(mark.part >= P.parts) return;
+  const sym = soundFor(sym0, mark.part);
   const dest = destFor(S, sym, mark.part), p = sym.p, [g0, g1] = shapeGains(mark);
   const isRec = sym.src === 'rec', kind = isRec ? 'rec' : INST[sym.inst].kind, steps = sym.pitch === 'steps';
   const RB = 1.4, wavy = sym.style === 'wavy';
@@ -863,7 +872,7 @@ function decodeAudio(ctx, ab){ return new Promise((res, rej) => { const pr = ctx
 async function prepare(list){
   list = list || P.symbols;
   const ctx = ac();
-  if(list.some(s => s.src !== 'rec' && s.inst === 'piano')) await loadPiano(ctx);
+  if(P.partInfo.some((pi, i) => i < P.parts && pi.inst === 'piano')) await loadPiano(ctx);
   for(const s of list){
     if(s.src === 'rec' && s.rec && s.rec.data && !s._buf){
       try { s._buf = await decodeAudio(ctx, b64ToU8(s.rec.data).buffer); s._rbuf = reverseBuf(ctx, s._buf); } catch(e){ console.warn(e); }
@@ -935,7 +944,8 @@ function setPlayhead(t){ const x = t / DUR * cssW; $('#playhead').style.transfor
 function audition(sym, part, y, kind){
   try {
     const run = () => { const S = aud(); const m = {kind: kind || 'stamp', part, sym: sym.id, pts:[[0, y]], hits:[[0, y]], dyn: curDyn, shape:'steady'}; scheduleMark(S, m, 0, S.ctx.currentTime + 0.01, sym); };
-    if((sym.src === 'rec' && !sym._buf) || (sym.src !== 'rec' && sym.inst === 'piano' && !piano)) prepare([sym]).then(run); else run();
+    const r = soundFor(sym, part);
+    if((r.src === 'rec' && !r._buf) || (r.src !== 'rec' && r.inst === 'piano' && !piano)) prepare([sym]).then(run); else run();
   } catch(e){ console.warn(e); }
 }
 
@@ -1197,31 +1207,62 @@ function buildPalette(){
   add.addEventListener('click', () => openEditor(null));
   pal.appendChild(add);
 }
-function soundSummary(sym){
-  const pitch = sym.pitch === 'fixed' ? 'pitch stays the same' : sym.pitch === 'steps' ? 'pitch in steps' : 'pitch slides';
-  if(sym.src === 'rec'){
-    if(!sym.rec || (!sym.rec.data && !sym._buf)) return '<span class="warn">Recording missing: open Edit and record it again</span>';
-    return 'Recorded sound (' + (sym.rec.dur || 0).toFixed(1) + 's)' + (sym.rev ? ', backwards' : '') + ', ' + pitch;
-  }
-  return INST[sym.inst].name + ', ' + pitch;
-}
 function esc(s){ return String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function buildLegend(){
   [['#legB', true], ['#legC', false]].forEach(([sel, bi]) => {
     const tb = $(sel); tb.innerHTML = '';
     const list = P.symbols.filter(s => !!s.builtin === bi);
-    if(!list.length){ tb.innerHTML = '<tr><td colspan="5" class="empty">No symbols yet. Press "Make a new symbol" to draw one and give it a sound.</td></tr>'; return; }
+    if(!list.length){ tb.innerHTML = '<tr><td colspan="5" class="empty">No symbols yet. Press "Make a new symbol" to draw one, then give it a sound.</td></tr>'; return; }
     list.forEach(sym => {
       const tr = document.createElement('tr');
       const td0 = document.createElement('td'); td0.className = 'sym'; td0.appendChild(iconCanvas(sym, 90, 46, P.colour ? sym.color : '#46423B'));
       tr.appendChild(td0);
-      tr.insertAdjacentHTML('beforeend', '<td><div class="nm">' + esc(sym.name) + '</div>' + esc(sym.meaning) + '</td><td>' + esc(sym.how) + '</td><td class="snd">' + soundSummary(sym) + '</td>');
+      tr.insertAdjacentHTML('beforeend', '<td><div class="nm">' + esc(sym.name) + '</div>' + esc(sym.meaning) + '</td><td>' + esc(sym.how) + '</td>');
+      if(!bi) tr.appendChild(giveCell(sym));
       const td = document.createElement('td'); td.className = 'act';
       const b = document.createElement('button'); b.type = 'button'; b.className = 'edit'; b.textContent = 'Edit'; b.setAttribute('aria-label', 'Edit ' + (sym.name || 'symbol'));
       b.addEventListener('click', () => openEditor(sym)); td.appendChild(b); tr.appendChild(td);
       tb.appendChild(tr);
     });
   });
+}
+const MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function giveCell(sym){
+  const td = document.createElement('td'); td.className = 'give';
+  const row = document.createElement('div'); row.className = 'give-row';
+  const mic = document.createElement('button'); mic.type = 'button'; mic.className = 'mic';
+  const has = hasRec(sym);
+  mic.innerHTML = MIC_SVG + '<span>' + (has ? 'Record again' : 'Record') + '</span>';
+  mic.setAttribute('aria-label', (has ? 'Record again for ' : 'Record a sound for ') + (sym.name || 'symbol'));
+  const info = document.createElement('small');
+  info.textContent = has ? 'Recorded sound (' + ((sym.rec && sym.rec.dur) || 0).toFixed(1) + 's)' + (sym.rev ? ', backwards' : '') : (sym.rec && !sym.rec.data && sym.src === 'rec' ? 'Recording missing: please record again' : 'No recording yet: it plays the part\'s instrument');
+  mic.addEventListener('click', () => {
+    if(REC){ if(REC.owner === mic) stopRec(); else toast('Finish the recording you are already making first.'); return; }
+    if(playing) pause();
+    startRec({
+      owner: mic,
+      onState: on => { mic.classList.toggle('on', on); if(!on) mic.querySelector('span').textContent = has ? 'Record again' : 'Record'; },
+      onTick: el => { mic.querySelector('span').textContent = 'Stop ' + el.toFixed(1) + 's'; },
+      onStatus: msg => { info.textContent = msg; },
+      onClip: async clip => {
+        const ctx = ac();
+        sym._buf = clip; sym._rbuf = reverseBuf(ctx, clip); sym.src = 'rec';
+        if(!sym.recPitchSet){ sym.pitch = 'fixed'; sym.recPitchSet = true; }
+        sym.rec = {data:null, dur:clip.duration, name:'your recording'};
+        try { sym.rec.data = await toStoredWav(clip); } catch(e){ console.warn(e); }
+        save(); buildLegend(); toast('Sound saved for ' + (sym.name || 'your symbol') + '.');
+      }
+    });
+  });
+  row.appendChild(mic);
+  if(has){
+    const play = document.createElement('button'); play.type = 'button'; play.className = 'edit'; play.textContent = 'Hear it';
+    play.setAttribute('aria-label', 'Hear the sound for ' + (sym.name || 'symbol'));
+    play.addEventListener('click', () => audition(sym, 0, 0.5, 'stamp'));
+    row.appendChild(play);
+  }
+  td.appendChild(row); td.appendChild(info);
+  return td;
 }
 function buildLabels(){
   const L = $('#labels'); L.innerHTML = '<div class="lab-ruler">Time (sec) &rarr;</div>';
@@ -1230,12 +1271,12 @@ function buildLabels(){
     d.innerHTML = '<div class="lab-top"><span class="lab-name">Part ' + (i + 1) + '</span>' +
       '<button type="button" class="ms m" aria-pressed="' + !!P.mute[i] + '" title="Mute" aria-label="Mute part ' + (i + 1) + '">M</button>' +
       '<button type="button" class="ms s" aria-pressed="' + !!P.solo[i] + '" title="Solo" aria-label="Solo part ' + (i + 1) + '">S</button></div>' +
-      '<input type="text" maxlength="40" placeholder="Instrument / voice" aria-label="Part ' + (i + 1) + ' instrument or voice">' +
+      '<select aria-label="Part ' + (i + 1) + ' instrument or voice">' + Object.entries(INST).map(([k, v]) => '<option value="' + k + '">' + v.name + '</option>').join('') + '</select>' +
       '<input type="text" maxlength="40" placeholder="Sound / technique" aria-label="Part ' + (i + 1) + ' sound or technique">' +
       '<div class="hl" aria-hidden="true"><span>High</span><svg viewBox="0 0 8 40" preserveAspectRatio="none"><path d="M4 2V38M1 6L4 2 7 6M1 34L4 38 7 34" stroke="#8F8676" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg><span>Low</span></div>';
-    const [ia, ib] = d.querySelectorAll('input');
-    ia.value = P.partInfo[i].inst || ''; ib.value = P.partInfo[i].tech || '';
-    ia.addEventListener('input', () => { P.partInfo[i].inst = ia.value; save(); });
+    const ia = d.querySelector('select'), ib = d.querySelector('input');
+    ia.value = P.partInfo[i].inst; ib.value = P.partInfo[i].tech || '';
+    ia.addEventListener('change', () => { P.partInfo[i].inst = ia.value; save(); if(playing){ pause(); play(); } });
     ib.addEventListener('input', () => { P.partInfo[i].tech = ib.value; save(); });
     const [bm, bs] = d.querySelectorAll('.ms');
     bm.addEventListener('click', () => { P.mute[i] = !P.mute[i]; bm.setAttribute('aria-pressed', String(P.mute[i])); if(playing) applyMix(playing.S); save(); });
@@ -1245,9 +1286,9 @@ function buildLabels(){
 }
 function buildChecks(){
   const c = $('#checks'); c.innerHTML = '';
-  CHECKS.forEach((txt, i) => {
-    const l = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!P.checks[i];
-    cb.addEventListener('change', () => { P.checks[i] = cb.checked; save(); });
+  CHECKS.forEach(txt => {
+    const l = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!P.checks[txt];
+    cb.addEventListener('change', () => { P.checks[txt] = cb.checked; save(); });
     l.appendChild(cb); l.appendChild(document.createTextNode(txt)); c.appendChild(l);
   });
 }
@@ -1285,10 +1326,10 @@ function openEditor(sym){
   $('#edDrawBox').hidden = !!s.builtin; $('#edIconBox').hidden = !s.builtin; $('#edStyleBox').hidden = !!s.builtin;
   $('#edDelete').hidden = isNew || !!s.builtin;
   $('#edName').value = s.name; $('#edMeaning').value = s.meaning; $('#edHow').value = s.how; $('#edLabel').value = s.label || '';
-  $('#edInst').value = s.inst; $('#edPitch').value = s.pitch; $('#edRev').checked = !!s.rev;
-  $('#sBright').value = s.p.bright; $('#sAttack').value = s.p.attack; $('#sLen').value = s.p.len; $('#sWobble').value = s.p.wobble; $('#sEcho').value = s.p.echo;
-  setEdTab(s.src === 'rec' ? 'rec' : 'synth');
-  $('#edRecStatus').textContent = s.src === 'rec' && s.rec ? 'Using: ' + (s.rec.name || 'recording') + ' (' + (s.rec.dur || 0).toFixed(1) + 's). Record again to replace it.' : 'Record up to 10 seconds. Allow the microphone when the browser asks.';
+  $('#edPitch').value = s.pitch; $('#edRev').checked = !!s.rev;
+  $('#sAttack').value = s.p.attack; $('#sWobble').value = s.p.wobble; $('#sEcho').value = s.p.echo;
+  $('#tabRec').hidden = !!s.builtin;
+  edRecStatus();
   $('#edRecTime').textContent = '0.0s';
   buildEdStyles(); buildSwatches(); paintEdDraw(); paintEdIcon();
   $('#ed').showModal();
@@ -1306,11 +1347,10 @@ function buildSwatches(){
   const box = $('#edSwatches'); box.innerHTML = '';
   COLOURS.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Colour ' + c); b.setAttribute('aria-pressed', String(ED.s.color === c)); b.addEventListener('click', () => { ED.s.color = c; buildSwatches(); paintEdDraw(); }); box.appendChild(b); });
 }
-function setEdTab(t){
-  $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  $('#tabSynth').hidden = t !== 'synth'; $('#tabRec').hidden = t !== 'rec';
-  if(ED){ if(t === 'synth') ED.s.src = 'synth'; else if(ED.s._buf || (ED.s.rec && ED.s.rec.data)) ED.s.src = 'rec'; }
-  $('#sLenLbl').hidden = t === 'rec';
+function edRecStatus(){
+  const s = ED && ED.s; if(!s) return;
+  $('#edRecClear').hidden = !hasRec(s);
+  $('#edRecStatus').textContent = hasRec(s) ? 'Using ' + ((s.rec && s.rec.name) || 'your recording') + ' (' + ((s.rec && s.rec.dur) || 0).toFixed(1) + 's). Record again to replace it.' : 'Record up to 10 seconds with your laptop microphone (allow it when the browser asks). Without a recording, the symbol plays the instrument of its part.';
 }
 const edDraw = $('#edDraw');
 function paintEdDraw(){
@@ -1335,12 +1375,12 @@ $('#edClearDraw').addEventListener('click', () => { if(ED){ ED.s.strokes = []; p
 function readEd(){
   const s = ED.s;
   s.name = $('#edName').value.trim() || 'My symbol'; s.meaning = $('#edMeaning').value.trim(); s.how = $('#edHow').value.trim(); s.label = $('#edLabel').value.trim();
-  s.inst = $('#edInst').value; s.pitch = $('#edPitch').value; s.rev = $('#edRev').checked;
-  s.p = {bright:+$('#sBright').value, attack:+$('#sAttack').value, len:+$('#sLen').value, wobble:+$('#sWobble').value, echo:+$('#sEcho').value};
+  s.pitch = $('#edPitch').value; s.rev = $('#edRev').checked;
+  s.p = {bright:s.p.bright, attack:+$('#sAttack').value, len:s.p.len, wobble:+$('#sWobble').value, echo:+$('#sEcho').value};
   return s;
 }
 $('#edTest').addEventListener('click', async () => {
-  const s = readEd(); if(s.src === 'rec' && !s._buf && !(s.rec && s.rec.data)){ toast('Record or upload a sound first, or choose Computer sounds.'); return; }
+  const s = readEd();
   await prepare([s]);
   const S = aud(), base = S.ctx.currentTime + 0.05;
   const mk = (o) => Object.assign({part:0, sym:s.id, dyn:curDyn, shape:'steady'}, o);
@@ -1355,7 +1395,7 @@ $('#edSave').addEventListener('click', async () => {
   if(ED.wav){ const btn = $('#edSave'); btn.disabled = true; try { s.rec.data = await ED.wav; } catch(e){ console.warn(e); } btn.disabled = false; }
   if(ED.isNew){ P.symbols.push(s); curSym = s.id; }
   else { const i = P.symbols.findIndex(x => x.id === ED.origId); if(i >= 0) P.symbols[i] = s; }
-  ED = null; $('#ed').close(); stopRec(true);
+  ED = null; $('#ed').close();
   buildPalette(); buildLegend(); redraw(); save();
 });
 $('#edDelete').addEventListener('click', () => {
@@ -1364,11 +1404,11 @@ $('#edDelete').addEventListener('click', () => {
   if(!confirm(used ? 'Delete this symbol? It is used ' + used + ' time(s) on your score, and those sounds will be removed too.' : 'Delete this symbol?')) return;
   if(used){ pushUndo(); P.marks = P.marks.filter(m => m.sym !== ED.origId); }
   P.symbols = P.symbols.filter(x => x.id !== ED.origId);
-  ED = null; $('#ed').close(); stopRec(true); buildPalette(); buildLegend(); changed();
+  ED = null; $('#ed').close(); buildPalette(); buildLegend(); changed();
 });
-$$('[data-tab]').forEach(b => b.addEventListener('click', () => setEdTab(b.dataset.tab)));
+$('#edRecClear').addEventListener('click', () => { if(!ED) return; const s = ED.s; s.src = 'synth'; s.rec = null; s._buf = null; s._rbuf = null; ED.wav = null; edRecStatus(); });
 $$('dialog [data-close]').forEach(b => b.addEventListener('click', () => { b.closest('dialog').close(); }));
-$('#ed').addEventListener('close', () => { stopRec(true); ED = null; });
+$('#ed').addEventListener('close', () => { if(REC && REC.owner === 'editor') stopRec(true); ED = null; });
 
 /* recording */
 let REC = null;
@@ -1378,52 +1418,64 @@ function useClip(clip, name){
   ED.s.rec = {data:null, dur:clip.duration, name};
   ED.wav = toStoredWav(clip);
   if(ED.s.pitch !== 'fixed' && !ED.s.recPitchSet){ $('#edPitch').value = 'fixed'; ED.s.pitch = 'fixed'; ED.s.recPitchSet = true; }
-  $('#sBright').value = 1; $('#sAttack').value = 0;
+  ED.s.p.bright = 1; $('#sAttack').value = 0;
+  $('#edRecClear').hidden = false;
   $('#edRecStatus').textContent = 'Got it: ' + name + ' (' + clip.duration.toFixed(1) + 's). Press "Hear it" to listen.';
 }
-async function startRec(){
-  if(!navigator.mediaDevices || !window.MediaRecorder){ $('#edRecStatus').textContent = 'This browser cannot record sound. Try Chrome, Edge or Safari, or upload a sound file.'; return; }
+/* opts: {owner, onClip(clip), onStatus(msg), onTick(sec, peak), onState(on)} */
+async function startRec(opts){
+  const status = opts.onStatus || (() => {});
+  if(!navigator.mediaDevices || !window.MediaRecorder){ status('This browser cannot record sound. Try Chrome, Edge or Safari, or upload a sound file.'); return; }
   let stream;
+  REC = {owner: opts.owner, pending:true};
   try { stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false}}); }
-  catch(e){ $('#edRecStatus').textContent = 'The microphone did not start. Check that this website is allowed to use the microphone, then try again.'; return; }
+  catch(e){ REC = null; status('The microphone did not start. Check that this website is allowed to use the microphone, then try again.'); return; }
   const ctx = ac(), mr = new MediaRecorder(stream), chunks = [];
   const srcN = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 1024; srcN.connect(an);
   const data = new Float32Array(an.fftSize), t0 = performance.now();
-  REC = {mr, stream, an, srcN, done:false};
+  REC = {owner: opts.owner, mr, stream, srcN};
   mr.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
   mr.onstop = async () => {
     stream.getTracks().forEach(t => t.stop()); try { srcN.disconnect(); } catch(e){}
-    const wasCancelled = REC && REC.cancel; REC = null; setRecUI(false);
-    if(wasCancelled || !ED) return;
+    const wasCancelled = REC && REC.cancel; REC = null; if(opts.onState) opts.onState(false);
+    if(wasCancelled) return;
     try {
       const blob = new Blob(chunks, {type: mr.mimeType || 'audio/webm'});
       const raw = await decodeAudio(ctx, await blob.arrayBuffer());
       const clip = processClip(ctx, raw, 10);
-      if(!clip){ $('#edRecStatus').textContent = 'No sound was heard. Try again a bit closer to the microphone.'; return; }
-      useClip(clip, 'your recording');
-    } catch(e){ console.warn(e); $('#edRecStatus').textContent = 'That recording could not be used. Please try again.'; }
+      if(!clip){ status('No sound was heard. Try again a bit closer to the microphone.'); return; }
+      opts.onClip(clip);
+    } catch(e){ console.warn(e); status('That recording could not be used. Please try again.'); }
   };
   mr.start();
-  setRecUI(true);
-  $('#edRecStatus').textContent = 'Recording... press Stop when you are done.';
+  if(opts.onState) opts.onState(true);
+  status('Recording... press Stop when you are done.');
   const loop = () => {
     if(!REC || REC.mr !== mr) return;
-    const el = (performance.now() - t0) / 1000; $('#edRecTime').textContent = el.toFixed(1) + 's';
+    const el = (performance.now() - t0) / 1000;
     an.getFloatTimeDomainData(data); let pk = 0; for(let i = 0; i < data.length; i++) pk = Math.max(pk, Math.abs(data[i]));
-    $('#edMeter').style.width = Math.min(100, pk * 140) + '%';
+    if(opts.onTick) opts.onTick(el, pk);
     if(el >= 10){ stopRec(); return; }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
 function stopRec(cancel){
-  if(!REC) return;
+  if(!REC || !REC.mr) return;
   if(cancel) REC.cancel = true;
   try { if(REC.mr.state !== 'inactive') REC.mr.stop(); } catch(e){}
-  $('#edMeter').style.width = '0';
 }
 function setRecUI(on){ const b = $('#edRec'); b.classList.toggle('on', on); $('#edRecLabel').textContent = on ? 'Stop' : 'Record'; if(!on) $('#edMeter').style.width = '0'; }
-$('#edRec').addEventListener('click', () => { if(REC) stopRec(); else startRec(); });
+$('#edRec').addEventListener('click', () => {
+  if(REC){ if(REC.owner === 'editor') stopRec(); return; }
+  startRec({
+    owner: 'editor',
+    onState: setRecUI,
+    onTick: (el, pk) => { $('#edRecTime').textContent = el.toFixed(1) + 's'; $('#edMeter').style.width = Math.min(100, pk * 140) + '%'; },
+    onStatus: msg => { $('#edRecStatus').textContent = msg; },
+    onClip: clip => { if(ED) useClip(clip, 'your recording'); }
+  });
+});
 $('#edFile').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = ''; if(!f || !ED) return;
   if(f.size > 15 * 1024 * 1024){ $('#edRecStatus').textContent = 'That file is too big. Choose a sound under 15 MB.'; return; }
@@ -1500,7 +1552,7 @@ async function exportPng(){
     g.strokeStyle = '#2B2620'; g.lineWidth = 2; g.beginPath(); g.moveTo(M, y0); g.lineTo(M + LAB, y0); g.stroke();
     g.fillStyle = '#5B1F92'; g.font = '26px "Lilita One", sans-serif'; g.fillText('Part ' + (i + 1), M + 14, y0 + 36);
     g.fillStyle = '#2B2620'; g.font = '700 19px Nunito, sans-serif';
-    g.fillText(P.partInfo[i].inst || '', M + 14, y0 + 72, LAB - 28); g.fillText(P.partInfo[i].tech || '', M + 14, y0 + 104, LAB - 28);
+    g.fillText(INST[P.partInfo[i].inst] ? INST[P.partInfo[i].inst].name : '', M + 14, y0 + 72, LAB - 28); g.fillText(P.partInfo[i].tech || '', M + 14, y0 + 104, LAB - 28);
     g.fillStyle = '#6E6556'; g.font = '700 13px Nunito, sans-serif'; g.fillText('Instrument / voice', M + 14, y0 + 52); g.fillText('Sound / technique', M + 14, y0 + 84);
   }
   g.strokeStyle = '#2B2620'; g.lineWidth = 3; g.beginPath(); g.moveTo(M + LAB, top); g.lineTo(M + LAB, top + scoreH); g.stroke();
@@ -1558,7 +1610,6 @@ $('#btnPng').addEventListener('click', () => { closeMenu(); exportPng(); });
 $('#btnClear').addEventListener('click', () => { closeMenu(); if(!P.marks.length) return; if(confirm('Clear every sound from the score? (Undo can bring them back.)')){ pushUndo(); P.marks = []; changed(); } });
 document.addEventListener('click', e => { const m = $('#moreMenu'); if(m.open && !m.contains(e.target)) closeMenu(); });
 [['#inTitle','title'],['#inComposer','composer'],['#inTempo','tempo'],['#perf','perf']].forEach(([sel, k]) => $(sel).addEventListener('input', e => { P[k] = e.target.value; save(); }));
-$('#edInst').innerHTML = Object.entries(INST).map(([k, v]) => '<option value="' + k + '">' + v.name + (v.kind === 'perc' ? ' (short sounds)' : ' (long sounds)') + '</option>').join('');
 document.addEventListener('keydown', e => {
   const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
   if(typing || document.querySelector('dialog[open]')) return;
