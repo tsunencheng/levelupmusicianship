@@ -433,18 +433,28 @@ const DYNG = [0.1, 0.17, 0.27, 0.4, 0.58, 0.8];
 const PENTA = [0, 2, 4, 7, 9];
 const COLOURS = ['#E4572E','#2E86AB','#8E44AD','#3A9D5D','#D4A017','#E84A8A','#1B998B','#F28C28','#5D5FEF','#8B5E34'];
 const INST = {
-  piano:{name:'Piano / keyboard', kind:'perc', range:[45,84]},
-  marimba:{name:'Xylophone / marimba', kind:'perc', range:[55,84]},
-  bells:{name:'Glockenspiel', kind:'perc', range:[72,96]},
-  pluck:{name:'Guitar / ukulele', kind:'perc', range:[40,76]},
-  flute:{name:'Flute / recorder', kind:'sus', range:[62,91]},
-  strings:{name:'Violin / strings', kind:'sus', range:[43,79]},
-  voice:{name:'Voice', kind:'sus', range:[50,74]},
-  drone:{name:'Synthesiser', kind:'sus', range:[36,60]},
-  drum:{name:'Hand drum', kind:'perc', range:[38,62]},
-  block:{name:'Woodblock / claves', kind:'perc', range:[64,88]},
-  shaker:{name:'Shaker / maracas', kind:'perc', range:[60,96]},
-  wind:{name:'Wind / breath sounds', kind:'sus', range:[55,96]}
+  piano:{name:'Piano / keyboard', kind:'perc', range:[45,84], group:'Keyboard and tuned percussion'},
+  marimba:{name:'Xylophone / marimba', kind:'perc', range:[55,84], group:'Keyboard and tuned percussion'},
+  bells:{name:'Glockenspiel', kind:'perc', range:[72,96], group:'Keyboard and tuned percussion'},
+  drone:{name:'Synthesiser', kind:'sus', range:[36,60], group:'Keyboard and tuned percussion'},
+  flute:{name:'Flute / recorder', kind:'sus', range:[62,91], group:'Woodwind'},
+  clarinet:{name:'Clarinet', kind:'sus', range:[50,82], group:'Woodwind'},
+  trumpet:{name:'Trumpet', kind:'sus', range:[54,82], group:'Brass'},
+  horn:{name:'French horn', kind:'sus', range:[41,77], group:'Brass'},
+  trombone:{name:'Trombone', kind:'sus', range:[40,72], group:'Brass'},
+  euphonium:{name:'Euphonium', kind:'sus', range:[34,67], group:'Brass'},
+  strings:{name:'Violin', kind:'sus', range:[55,91], group:'Strings'},
+  viola:{name:'Viola', kind:'sus', range:[48,81], group:'Strings'},
+  cello:{name:'Cello', kind:'sus', range:[36,72], group:'Strings'},
+  dbass:{name:'Double bass', kind:'sus', range:[28,57], group:'Strings'},
+  pluck:{name:'Guitar / ukulele', kind:'perc', range:[40,76], group:'Guitars'},
+  eguitar:{name:'Electric guitar', kind:'perc', range:[40,79], group:'Guitars'},
+  ebass:{name:'Electric bass', kind:'perc', range:[28,55], group:'Guitars'},
+  drum:{name:'Hand drum', kind:'perc', range:[38,62], group:'Percussion'},
+  block:{name:'Woodblock / claves', kind:'perc', range:[64,88], group:'Percussion'},
+  shaker:{name:'Shaker / maracas', kind:'perc', range:[60,96], group:'Percussion'},
+  voice:{name:'Voice', kind:'sus', range:[50,74], group:'Voice and other sounds'},
+  wind:{name:'Wind / breath sounds', kind:'sus', range:[55,96], group:'Voice and other sounds'}
 };
 const STYLES = {
   stamp:{name:'Stamp', tip:'Click to place your drawing'},
@@ -657,6 +667,22 @@ function percHit(S, inst, dest, when, midi, gain, p){
       const g = ctx.createGain(); g.gain.value = 0.35;
       o.connect(g); g.connect(lp); o2.connect(lp); lp.connect(env); srcs = [o, o2]; break;
     }
+    case 'eguitar': {
+      dec = 0.9 + p.len * 2.5;
+      const o = osc(S, 'sawtooth', f), o2 = osc(S, 'square', f * 1.003);
+      const ws = ctx.createWaveShaper(); const curve = new Float32Array(1024); for(let i = 0; i < 1024; i++){ const x = i / 511.5 - 1; curve[i] = Math.tanh(x * (2 + b * 6)); } ws.curve = curve;
+      const pre = ctx.createGain(); pre.gain.value = 0.6; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800 + b * 3500; lp.Q.value = 1.5;
+      const post = ctx.createGain(); post.gain.value = 0.45;
+      o.connect(pre); o2.connect(pre); pre.connect(ws); ws.connect(lp); lp.connect(post); post.connect(env); srcs = [o, o2]; break;
+    }
+    case 'ebass': {
+      dec = 0.6 + p.len * 2;
+      const o = osc(S, 'sawtooth', f), o2 = osc(S, 'sine', f);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
+      lp.frequency.setValueAtTime(Math.min(4000, f * (4 + b * 8)), when); lp.frequency.exponentialRampToValueAtTime(Math.max(f * 1.5, 60), when + att + dec);
+      const g = ctx.createGain(); g.gain.value = 0.4; const g2 = ctx.createGain(); g2.gain.value = 0.8;
+      o.connect(g); g.connect(lp); lp.connect(env); o2.connect(g2); g2.connect(env); srcs = [o, o2]; break;
+    }
     case 'drum': {
       dec = 0.2 + p.len * 0.9;
       const o = osc(S, 'sine', f); o.frequency.setValueAtTime(f * 1.9, when); o.frequency.exponentialRampToValueAtTime(f, when + 0.05);
@@ -703,10 +729,27 @@ function susVoice(S, inst, p){
       const ng = ctx.createGain(); ng.gain.value = 0.05 + 0.12 * b; n.connect(bp); bp.connect(ng); ng.connect(out);
       params.push([o.frequency, 1], [o2.frequency, 1], [bp.frequency, 2]); det.push(o.detune, o2.detune); srcs.push(o, o2, n); break;
     }
-    case 'strings': {
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600 + b * 5000; lp.Q.value = 0.7;
+    case 'strings': case 'viola': case 'cello': case 'dbass': {
+      const cut = {strings:[700,5000], viola:[550,3800], cello:[400,2600], dbass:[260,1300]}[inst];
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut[0] + b * cut[1]; lp.Q.value = 0.7;
+      if(inst !== 'strings'){ const body = ctx.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = inst === 'dbass' ? 120 : inst === 'cello' ? 220 : 380; body.Q.value = 1.2; body.gain.value = 5; lp.connect(body); body.connect(out); }
       [-7, 7, 0].forEach((d, i) => { const o = osc(S, i < 2 ? 'sawtooth' : 'triangle', 440); o.detune.value = d; const g = ctx.createGain(); g.gain.value = i < 2 ? 0.28 : 0.4; o.connect(g); g.connect(lp); params.push([o.frequency, 1]); det.push(o.detune); srcs.push(o); });
-      lp.connect(out); break;
+      if(inst === 'strings') lp.connect(out); break;
+    }
+    case 'clarinet': {
+      const o = osc(S, 'square', 440), o2 = osc(S, 'sine', 440), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900 + b * 3500; lp.Q.value = 1;
+      const g = ctx.createGain(); g.gain.value = 0.3; const g2 = ctx.createGain(); g2.gain.value = 0.45;
+      o.connect(g); g.connect(lp); lp.connect(out); o2.connect(g2); g2.connect(out);
+      params.push([o.frequency, 1], [o2.frequency, 1]); det.push(o.detune, o2.detune); srcs.push(o, o2); break;
+    }
+    case 'trumpet': case 'horn': case 'trombone': case 'euphonium': {
+      const cfg = {trumpet:{cut:1400, rng:4500, form:1300, fg:6, mix:0.1}, horn:{cut:500, rng:1300, form:500, fg:4, mix:0.45}, trombone:{cut:800, rng:2600, form:700, fg:5, mix:0.2}, euphonium:{cut:420, rng:1100, form:420, fg:3, mix:0.5}}[inst];
+      const o = osc(S, 'sawtooth', 440), o2 = osc(S, 'sawtooth', 440), sub = osc(S, 'sine', 440); o2.detune.value = 4;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cfg.cut + b * cfg.rng; lp.Q.value = 0.9;
+      const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = cfg.form; pk.Q.value = 1.4; pk.gain.value = cfg.fg;
+      const g = ctx.createGain(); g.gain.value = 0.3; const gs = ctx.createGain(); gs.gain.value = cfg.mix;
+      o.connect(g); o2.connect(g); g.connect(lp); lp.connect(pk); pk.connect(out); sub.connect(gs); gs.connect(out);
+      params.push([o.frequency, 1], [o2.frequency, 1], [sub.frequency, 1]); det.push(o.detune, o2.detune, sub.detune); srcs.push(o, o2, sub); break;
     }
     case 'voice': {
       const o = osc(S, 'sawtooth', 440);
@@ -1264,6 +1307,11 @@ function giveCell(sym){
   td.appendChild(row); td.appendChild(info);
   return td;
 }
+function instOptions(){
+  const groups = {};
+  Object.entries(INST).forEach(([k, v]) => { (groups[v.group] = groups[v.group] || []).push('<option value="' + k + '">' + v.name + '</option>'); });
+  return Object.entries(groups).map(([gname, opts]) => '<optgroup label="' + gname + '">' + opts.join('') + '</optgroup>').join('');
+}
 function buildLabels(){
   const L = $('#labels'); L.innerHTML = '<div class="lab-ruler">Time (sec) &rarr;</div>';
   for(let i = 0; i < P.parts; i++){
@@ -1271,7 +1319,7 @@ function buildLabels(){
     d.innerHTML = '<div class="lab-top"><span class="lab-name">Part ' + (i + 1) + '</span>' +
       '<button type="button" class="ms m" aria-pressed="' + !!P.mute[i] + '" title="Mute" aria-label="Mute part ' + (i + 1) + '">M</button>' +
       '<button type="button" class="ms s" aria-pressed="' + !!P.solo[i] + '" title="Solo" aria-label="Solo part ' + (i + 1) + '">S</button></div>' +
-      '<select aria-label="Part ' + (i + 1) + ' instrument or voice">' + Object.entries(INST).map(([k, v]) => '<option value="' + k + '">' + v.name + '</option>').join('') + '</select>' +
+      '<select aria-label="Part ' + (i + 1) + ' instrument or voice">' + instOptions() + '</select>' +
       '<input type="text" maxlength="40" placeholder="Sound / technique" aria-label="Part ' + (i + 1) + ' sound or technique">' +
       '<div class="hl" aria-hidden="true"><span>High</span><svg viewBox="0 0 8 40" preserveAspectRatio="none"><path d="M4 2V38M1 6L4 2 7 6M1 34L4 38 7 34" stroke="#8F8676" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg><span>Low</span></div>';
     const ia = d.querySelector('select'), ib = d.querySelector('input');
