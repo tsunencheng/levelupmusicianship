@@ -421,6 +421,7 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
 <input type="file" id="openFile" accept=".json,application/json" hidden>
 <div id="toast" role="status" hidden></div>
 
+<p style="text-align:center;color:#8F84B0;font-size:12px;font-weight:600;margin:18px 8px 0">Instrument recordings: VSCO 2 Community Edition (public domain), Karoryfer Samples (electric guitar and bass), University of Iowa Electronic Music Studios (guitar).</p>
 <div id="lum-copyright" style="position:relative;z-index:1;clear:both;text-align:center;padding:14px 8px 18px;"><span style="display:inline-block;font:600 11px/1.4 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,0.85);background:rgba(11,19,32,0.6);padding:3px 10px;border-radius:6px;">&copy; 2026 Tsun-En Cheng (Level Up Musicianship). All rights reserved. <a href="../terms.html" target="_top" style="color:inherit;text-decoration:underline;">Terms</a></span></div>
 
 <script>
@@ -434,25 +435,26 @@ const PENTA = [0, 2, 4, 7, 9];
 const COLOURS = ['#E4572E','#2E86AB','#8E44AD','#3A9D5D','#D4A017','#E84A8A','#1B998B','#F28C28','#5D5FEF','#8B5E34'];
 const INST = {
   piano:{name:'Piano / keyboard', kind:'perc', range:[45,84], group:'Keyboard and tuned percussion'},
-  marimba:{name:'Xylophone / marimba', kind:'perc', range:[55,84], group:'Keyboard and tuned percussion'},
-  bells:{name:'Glockenspiel', kind:'perc', range:[72,96], group:'Keyboard and tuned percussion'},
+  marimba:{name:'Xylophone / marimba', kind:'perc', range:[48,84], group:'Keyboard and tuned percussion', smp:'marimba'},
+  bells:{name:'Glockenspiel', kind:'perc', range:[72,96], group:'Keyboard and tuned percussion', smp:'bells'},
   drone:{name:'Synthesiser', kind:'sus', range:[36,60], group:'Keyboard and tuned percussion'},
-  flute:{name:'Flute / recorder', kind:'sus', range:[62,91], group:'Woodwind'},
-  clarinet:{name:'Clarinet', kind:'sus', range:[50,82], group:'Woodwind'},
-  trumpet:{name:'Trumpet', kind:'sus', range:[54,82], group:'Brass'},
-  horn:{name:'French horn', kind:'sus', range:[41,77], group:'Brass'},
-  trombone:{name:'Trombone', kind:'sus', range:[40,72], group:'Brass'},
-  euphonium:{name:'Euphonium', kind:'sus', range:[34,67], group:'Brass'},
-  strings:{name:'Violin', kind:'sus', range:[55,91], group:'Strings'},
-  viola:{name:'Viola', kind:'sus', range:[48,81], group:'Strings'},
-  cello:{name:'Cello', kind:'sus', range:[36,72], group:'Strings'},
-  dbass:{name:'Double bass', kind:'sus', range:[28,57], group:'Strings'},
-  pluck:{name:'Guitar / ukulele', kind:'perc', range:[40,76], group:'Guitars'},
-  eguitar:{name:'Electric guitar', kind:'perc', range:[40,79], group:'Guitars'},
-  ebass:{name:'Electric bass', kind:'perc', range:[28,55], group:'Guitars'},
-  drum:{name:'Hand drum', kind:'perc', range:[38,62], group:'Percussion'},
-  block:{name:'Woodblock / claves', kind:'perc', range:[64,88], group:'Percussion'},
-  shaker:{name:'Shaker / maracas', kind:'perc', range:[60,96], group:'Percussion'},
+  flute:{name:'Flute / recorder', kind:'sus', range:[62,91], group:'Woodwind', smp:'flute'},
+  clarinet:{name:'Clarinet', kind:'sus', range:[50,86], group:'Woodwind', smp:'clarinet'},
+  trumpet:{name:'Trumpet', kind:'sus', range:[54,82], group:'Brass', smp:'trumpet'},
+  horn:{name:'French horn', kind:'sus', range:[41,77], group:'Brass', smp:'horn'},
+  trombone:{name:'Trombone', kind:'sus', range:[40,70], group:'Brass', smp:'trombone'},
+  euphonium:{name:'Euphonium', kind:'sus', range:[38,65], group:'Brass', smp:'tuba'},
+  tuba:{name:'Tuba', kind:'sus', range:[29,58], group:'Brass', smp:'tuba'},
+  strings:{name:'Violin', kind:'sus', range:[55,91], group:'Strings', smp:'strings'},
+  viola:{name:'Viola', kind:'sus', range:[48,81], group:'Strings', smp:'viola'},
+  cello:{name:'Cello', kind:'sus', range:[36,72], group:'Strings', smp:'cello'},
+  dbass:{name:'Double bass', kind:'sus', range:[28,57], group:'Strings', smp:'dbass'},
+  pluck:{name:'Guitar / ukulele', kind:'perc', range:[40,76], group:'Guitars', smp:'pluck'},
+  eguitar:{name:'Electric guitar', kind:'perc', range:[40,79], group:'Guitars', smp:'eguitar'},
+  ebass:{name:'Electric bass', kind:'perc', range:[28,55], group:'Guitars', smp:'ebass'},
+  drum:{name:'Hand drum (conga)', kind:'perc', range:[44,56], group:'Percussion', smp:'drum', root:50},
+  block:{name:'Claves', kind:'perc', range:[70,82], group:'Percussion', smp:'block', root:76},
+  shaker:{name:'Shaker', kind:'perc', range:[72,84], group:'Percussion', smp:'shaker', root:78},
   voice:{name:'Voice', kind:'sus', range:[50,74], group:'Voice and other sounds'},
   wind:{name:'Wind / breath sounds', kind:'sus', range:[55,96], group:'Voice and other sounds'}
 };
@@ -471,6 +473,8 @@ const CHECKS = [
   'Texture is shown (thin to thick: when parts play alone or together)'
 ];
 const DEF_INST = ['marimba', 'flute', 'strings', 'shaker'];
+/* recorded instrument samples in /audio/instruments: [file note, exact tuned pitch] or round-robin names */
+const SMPDATA = {"marimba":[[41,41.07],[48,48.08],[55,55.0],[59,59.06],[65,65.04],[72,72.06],[79,79.08],[83,82.86],[89,88.77],[96,96.06]],"bells":[[79,78.77],[84,84.06],[91,91.08],[96,96.06]],"flute":[[60,60.06],[64,63.97],[69,69.04],[72,72.06],[76,75.97],[81,81.04],[84,84.06],[88,88.23],[93,93.04],[96,96.06]],"clarinet":[[50,50.02],[53,53.04],[58,58.02],[62,62.02],[65,65.04],[70,70.11],[74,74.02],[77,77.04],[82,82.11],[86,86.25]],"trumpet":[[53,52.97],[57,56.95],[60,59.96],[63,62.97],[67,67.08],[70,70.11],[74,74.02],[77,77.04],[81,81.04],[84,84.06]],"horn":[[33,32.93],[36,36.01],[39,38.98],[43,43.04],[46,45.97],[50,49.9],[53,52.97],[57,57.04],[60,59.96],[69,68.87],[74,74.02],[77,77.04]],"trombone":[[34,34.01],[37,37.01],[39,39.0],[41,41.0],[46,46.02],[50,50.02],[53,52.97],[60,59.96],[61,61.01],[63,62.97],[65,65.04]],"tuba":[[34,34.02],[39,39.0],[41,40.99],[46,46.06],[50,49.96],[53,52.97],[58,58.11]],"strings":[[55,55.0],[60,59.85],[64,64.04],[67,67.08],[72,72.06],[76,76.23],[79,79.08],[84,84.06],[88,88.23],[91,91.08],[96,96.06]],"viola":[[48,48.01],[50,50.02],[52,52.04],[55,55.0],[59,58.96],[62,61.9],[65,65.04],[69,69.04],[72,72.06],[76,75.97],[79,79.08],[83,82.86],[86,85.79]],"cello":[[36,35.99],[40,39.97],[43,43.0],[47,47.01],[50,50.02],[53,53.04],[57,57.0],[60,60.01],[64,63.97],[67,66.92],[71,71.06],[74,74.02],[77,77.04]],"dbass":[[30,30.01],[31,31.0],[36,36.01],[38,37.99],[40,40.0],[42,41.99],[44,43.99],[45,45.04],[46,45.97],[49,49.01],[52,52.04],[56,56.03],[59,58.96]],"pluck":[[38,38.01],[41,40.97],[44,43.97],[47,47.01],[50,50.02],[53,52.97],[56,55.99],[59,58.96],[62,62.02],[65,65.04],[68,68.03],[71,71.06],[74,74.02]],"eguitar":[[37,37.01],[40,40.0],[45,45.0],[48,48.01],[51,51.03],[54,54.03],[57,56.95],[60,59.96],[63,62.97],[66,66.03],[69,69.04],[72,72.06],[75,74.97],[78,78.17],[81,81.04],[84,84.06]],"ebass":[[25,25.13],[28,28.07],[31,30.97],[34,34.0],[37,37.01],[40,40.0],[43,42.96],[46,45.97],[49,49.01],[52,51.97],[55,55.0],[58,58.02],[61,61.01],[64,63.97],[67,67.08],[70,70.11],[73,73.01]],"drum":["r1","r2"],"block":["r1","r2"],"shaker":["r1","r2","r3","r4"]};
 function builtins(){
   return [
     {id:'b-dots', builtin:true, name:'Dots', meaning:'Short, separate sounds (tap, click, pluck)', how:'Click to place a dot, or drag to place a row of dots.', style:'dots', label:'', color:'#E4572E', strokes:[], src:'synth', inst:'marimba', pitch:'steps', rev:false, rec:null, p:{bright:0.5, attack:0, len:0.4, wobble:0, echo:0.15}},
@@ -631,6 +635,74 @@ function loadPiano(ctx){
   }
   return pianoLoading;
 }
+const SB = {}, SBload = {};
+function loadSet(ctx, key){
+  if(SB[key]) return Promise.resolve();
+  if(!SBload[key]){
+    const list = SMPDATA[key] || [];
+    SBload[key] = Promise.all(list.map(async it => {
+      const name = Array.isArray(it) ? it[0] : it;
+      const r = await fetch('/audio/instruments/' + key + '/' + name + '.mp3'); if(!r.ok) throw new Error('missing ' + key + '/' + name);
+      const buf = await decodeAudio(ctx, await r.arrayBuffer());
+      return Array.isArray(it) ? {m: it[1], buf} : {m: null, buf};
+    })).then(a => { SB[key] = a; }).catch(e => { console.warn('Samples failed to load', key, e); SBload[key] = null; });
+  }
+  return SBload[key];
+}
+function smpFor(inst, midi){
+  const key = INST[inst] && INST[inst].smp, set = key && SB[key]; if(!set || !set.length) return null;
+  if(set[0].m === null){ const it = set[Math.floor(Math.random() * set.length)]; return {buf: it.buf, rate: Math.pow(2, (midi - INST[inst].root) / 24)}; }
+  let best = set[0]; set.forEach(x => { if(Math.abs(x.m - midi) < Math.abs(best.m - midi)) best = x; });
+  return {buf: best.buf, m: best.m};
+}
+const loopCache = new WeakMap();
+function loopPts(buf){
+  let lp = loopCache.get(buf); if(lp) return lp;
+  const sr = buf.sampleRate, d = buf.getChannelData(0), L = d.length;
+  const le = Math.max(1, L - Math.floor(0.25 * sr));
+  let target = Math.max(Math.floor(0.45 * sr), le - Math.floor(1.6 * sr));
+  if(target >= le - Math.floor(0.2 * sr)) target = Math.floor(le * 0.5);
+  const W = 512, R = Math.floor(0.03 * sr); let best = target, bv = -Infinity;
+  for(let c = Math.max(W, target - R); c <= Math.min(le - Math.floor(0.15 * sr), target + R); c++){
+    let num = 0, a2 = 0, b2 = 0;
+    for(let i = 1; i <= W; i += 2){ const a = d[le - i], b = d[c - i]; num += a * b; a2 += a * a; b2 += b * b; }
+    const v = num / Math.sqrt(a2 * b2 + 1e-12); if(v > bv){ bv = v; best = c; }
+  }
+  lp = {start: best / sr, end: le / sr}; loopCache.set(buf, lp); return lp;
+}
+function sampledHit(S, inst, dest, when, midi, gain, p){
+  const sm = smpFor(inst, midi); if(!sm) return false;
+  const ctx = S.ctx, src = track(S, ctx.createBufferSource()); src.buffer = sm.buf;
+  const rate = sm.rate || Math.pow(2, (midi - sm.m) / 12); src.playbackRate.value = rate;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200 + p.bright * p.bright * 18000;
+  const env = ctx.createGain(), att = 0.002 + p.attack * 0.4, len = sm.buf.duration / rate;
+  const hold = Math.min(len, 0.25 + p.len * 3.5);
+  env.gain.setValueAtTime(0, when); env.gain.linearRampToValueAtTime(gain * 1.3, when + att);
+  env.gain.setTargetAtTime(0, when + Math.max(att, hold), 0.12);
+  src.connect(lp); lp.connect(env); env.connect(dest);
+  const end = when + Math.min(len, hold + 0.8) + 0.05; src.start(when); src.stop(end);
+  return true;
+}
+function sampledSustain(S, inst, dest, when, dur, midiAt, steps, g0, g1, trem, p){
+  const m0 = midiAt(0), sm = smpFor(inst, m0); if(!sm) return false;
+  const ctx = S.ctx, src = track(S, ctx.createBufferSource()); src.buffer = sm.buf;
+  const att = Math.min(0.03 + p.attack * 0.9, Math.max(0.03, dur * 0.6)), rel = 0.12 + p.len * 1.0, hold = Math.max(att, dur);
+  const playable = (sm.buf.duration - 0.2) / Math.pow(2, (m0 - sm.m) / 12);
+  if(hold > playable){ const lp = loopPts(sm.buf); src.loop = true; src.loopStart = lp.start; src.loopEnd = lp.end; }
+  automate([[src.playbackRate, 1]], when, dur, midiAt, steps, m => Math.pow(2, (m - sm.m) / 12));
+  const filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 1200 + p.bright * p.bright * 18000;
+  const env = ctx.createGain(); src.connect(filt); filt.connect(env);
+  const extra = [];
+  const last = trem ? addTremolo(S, env, extra, 6 + p.bright * 4) : env;
+  last.connect(dest);
+  if(src.detune) addWobble(S, [src.detune], extra, p.wobble * 0.6);
+  const G = 1.5;
+  env.gain.setValueAtTime(0, when); env.gain.linearRampToValueAtTime(g0 * G, when + att); env.gain.linearRampToValueAtTime(g1 * G, when + hold);
+  env.gain.setTargetAtTime(0, when + hold, rel / 3);
+  const end = when + hold + rel * 2.5 + 0.05;
+  src.start(when); src.stop(end); extra.forEach(x => { x.start(when); x.stop(end); });
+  return true;
+}
 function pianoFor(midi){
   if(!piano) return null;
   let best = piano[0];
@@ -640,6 +712,7 @@ function pianoFor(midi){
 
 /* one short sound */
 function percHit(S, inst, dest, when, midi, gain, p){
+  if(INST[inst] && INST[inst].smp && sampledHit(S, inst, dest, when, midi, gain, p)) return;
   const ctx = S.ctx, f = mtof(midi), b = p.bright;
   const att = 0.002 + p.attack * 0.4;
   const env = ctx.createGain();
@@ -799,6 +872,8 @@ function automate(params, when, dur, midiAt, steps, toVal){
   }
 }
 function sustain(S, inst, dest, when, dur, midiAt, steps, g0, g1, trem, p){
+  if(INST[inst] && INST[inst].smp && sampledSustain(S, inst, dest, when, dur, midiAt, steps, g0, g1, trem, p)) return;
+  if(inst === 'tuba' || inst === 'euphonium') inst = 'trombone';
   const ctx = S.ctx, v = susVoice(S, inst, p);
   const env = ctx.createGain(); v.out.connect(env);
   const last = trem ? addTremolo(S, env, v.srcs, 6 + p.bright * 4) : env;
@@ -915,7 +990,9 @@ function decodeAudio(ctx, ab){ return new Promise((res, rej) => { const pr = ctx
 async function prepare(list){
   list = list || P.symbols;
   const ctx = ac();
-  if(P.partInfo.some((pi, i) => i < P.parts && pi.inst === 'piano')) await loadPiano(ctx);
+  const used = new Set(P.partInfo.filter((pi, i) => i < P.parts).map(pi => pi.inst));
+  if(used.has('piano')) await loadPiano(ctx);
+  await Promise.all([...used].filter(k => INST[k] && INST[k].smp).map(k => loadSet(ctx, INST[k].smp)));
   for(const s of list){
     if(s.src === 'rec' && s.rec && s.rec.data && !s._buf){
       try { s._buf = await decodeAudio(ctx, b64ToU8(s.rec.data).buffer); s._rbuf = reverseBuf(ctx, s._buf); } catch(e){ console.warn(e); }
@@ -988,7 +1065,8 @@ function audition(sym, part, y, kind){
   try {
     const run = () => { const S = aud(); const m = {kind: kind || 'stamp', part, sym: sym.id, pts:[[0, y]], hits:[[0, y]], dyn: curDyn, shape:'steady'}; scheduleMark(S, m, 0, S.ctx.currentTime + 0.01, sym); };
     const r = soundFor(sym, part);
-    if((r.src === 'rec' && !r._buf) || (r.src !== 'rec' && r.inst === 'piano' && !piano)) prepare([sym]).then(run); else run();
+    const k = r.src !== 'rec' && INST[r.inst] && INST[r.inst].smp;
+    if((r.src === 'rec' && !r._buf) || (r.src !== 'rec' && r.inst === 'piano' && !piano) || (k && !SB[k])) prepare([sym]).then(run); else run();
   } catch(e){ console.warn(e); }
 }
 
@@ -1324,7 +1402,13 @@ function buildLabels(){
       '<div class="hl" aria-hidden="true"><span>High</span><svg viewBox="0 0 8 40" preserveAspectRatio="none"><path d="M4 2V38M1 6L4 2 7 6M1 34L4 38 7 34" stroke="#8F8676" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg><span>Low</span></div>';
     const ia = d.querySelector('select'), ib = d.querySelector('input');
     ia.value = P.partInfo[i].inst; ib.value = P.partInfo[i].tech || '';
-    ia.addEventListener('change', () => { P.partInfo[i].inst = ia.value; save(); if(playing){ pause(); play(); } });
+    ia.addEventListener('change', async () => {
+      P.partInfo[i].inst = ia.value; save();
+      const key = INST[ia.value].smp;
+      if(key && !SB[key]){ toast('Loading the ' + INST[ia.value].name.toLowerCase() + ' sounds...', 1800); await loadSet(ac(), key); }
+      if(ia.value === 'piano') await loadPiano(ac());
+      if(playing){ pause(); play(); } else audition(symById('b-dots'), i, 0.5, 'stamp');
+    });
     ib.addEventListener('input', () => { P.partInfo[i].tech = ib.value; save(); });
     const [bm, bs] = d.querySelectorAll('.ms');
     bm.addEventListener('click', () => { P.mute[i] = !P.mute[i]; bm.setAttribute('aria-pressed', String(P.mute[i])); if(playing) applyMix(playing.S); save(); });

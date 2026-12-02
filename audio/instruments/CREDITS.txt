@@ -1,0 +1,13 @@
+Instrument samples used by Soundscape Studio (/games/soundscape-studio)
+
+Trimmed, levelled and converted to MP3 from:
+
+- VSCO 2 Community Edition by Versilian Studios (CC0 1.0, public domain)
+  https://github.com/sgossner/VSCO-2-CE
+  marimba, bells (glockenspiel), flute, clarinet, trumpet, horn, trombone,
+  tuba (also used for euphonium), strings (violin), viola, cello, dbass,
+  drum (conga), block (claves), shaker
+- Karoryfer Samples (free libraries), via nbrosowsky/tonejs-instruments (MIT)
+  eguitar (electric guitar), ebass (electric bass)
+- University of Iowa Electronic Music Studios, via nbrosowsky/tonejs-instruments (MIT)
+  pluck (acoustic guitar)
