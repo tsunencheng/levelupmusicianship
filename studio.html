@@ -439,7 +439,7 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
 <input type="file" id="openFile" accept=".json,application/json" hidden>
 <div id="toast" role="status" hidden></div>
 
-<p style="text-align:center;color:#8F84B0;font-size:12px;font-weight:600;margin:18px 8px 0">Instrument recordings: VSCO 2 Community Edition (public domain), Karoryfer Samples (electric guitar and bass), University of Iowa Electronic Music Studios (guitar).</p>
+<p style="text-align:center;color:#8F84B0;font-size:12px;font-weight:600;margin:18px 8px 0">Instrument recordings: VSCO 2 Community Edition and Virtuosity Drums (public domain), Karoryfer Samples (electric guitar and bass), University of Iowa Electronic Music Studios (guitar).</p>
 <div id="lum-copyright" style="position:relative;z-index:1;clear:both;text-align:center;padding:14px 8px 18px;"><span style="display:inline-block;font:600 11px/1.4 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,0.85);background:rgba(11,19,32,0.6);padding:3px 10px;border-radius:6px;">&copy; 2026 Tsun-En Cheng (Level Up Musicianship). All rights reserved. <a href="/terms.html" target="_top" style="color:inherit;text-decoration:underline;">Terms</a></span></div>
 
 <script>
@@ -472,6 +472,7 @@ const INST = {
   ebass:{name:'Electric bass', kind:'perc', range:[28,55], group:'Guitars', smp:'ebass'},
   drum:{name:'Hand drum (conga)', kind:'perc', range:[44,56], group:'Percussion', smp:'drum', root:50},
   block:{name:'Claves', kind:'perc', range:[70,82], group:'Percussion', smp:'block', root:76},
+  drumkit:{name:'Drum kit', kind:'perc', range:[0,8], group:'Percussion', smp:'drumkit', kit:true},
   shaker:{name:'Shaker', kind:'perc', range:[72,84], group:'Percussion', smp:'shaker', root:78},
   voice:{name:'Voice', kind:'sus', range:[50,74], group:'Voice and other sounds'},
   wind:{name:'Wind / breath sounds', kind:'sus', range:[55,96], group:'Voice and other sounds'}
@@ -500,9 +501,12 @@ const TEMPOS = [
   {k:'allegro', name:'Allegro (fast)', speed:1.25},
   {k:'presto', name:'Presto (very fast)', speed:1.5}
 ];
+/* drum kit: bottom of the part to top, laid out like drum notation */
+const KIT = ['kick','ftom','sidestick','snare','htom','hhclosed','hhopen','ride','crash'];
+const KIT_NAMES = ['Kick','Floor tom','Side stick','Snare','High tom','Hi-hat (closed)','Hi-hat (open)','Ride','Crash'];
 function tempoOf(){ return TEMPOS.find(t => t.k === P.tempo) || TEMPOS[3]; }
 /* recorded instrument samples in /audio/instruments: [file note, exact tuned pitch] or round-robin names */
-const SMPDATA = {"marimba":[[41,41.07],[48,48.08],[55,55.0],[59,59.06],[65,65.04],[72,72.06],[79,79.08],[83,82.86],[89,88.77],[96,96.06]],"bells":[[79,78.77],[84,84.06],[91,91.08],[96,96.06]],"flute":[[60,60.06],[64,63.97],[69,69.04],[72,72.06],[76,75.97],[81,81.04],[84,84.06],[88,88.23],[93,93.04],[96,96.06]],"clarinet":[[50,50.02],[53,53.04],[58,58.02],[62,62.02],[65,65.04],[70,70.11],[74,74.02],[77,77.04],[82,82.11],[86,86.25]],"trumpet":[[53,52.97],[57,56.95],[60,59.96],[63,62.97],[67,67.08],[70,70.11],[74,74.02],[77,77.04],[81,81.04],[84,84.06]],"horn":[[33,32.93],[36,36.01],[39,38.98],[43,43.04],[46,45.97],[50,49.9],[53,52.97],[57,57.04],[60,59.96],[69,68.87],[74,74.02],[77,77.04]],"trombone":[[34,34.01],[37,37.01],[39,39.0],[41,41.0],[46,46.02],[50,50.02],[53,52.97],[60,59.96],[61,61.01],[63,62.97],[65,65.04]],"tuba":[[34,34.02],[39,39.0],[41,40.99],[46,46.06],[50,49.96],[53,52.97],[58,58.11]],"strings":[[55,55.0],[60,59.85],[64,64.04],[67,67.08],[72,72.06],[76,76.23],[79,79.08],[84,84.06],[88,88.23],[91,91.08],[96,96.06]],"viola":[[48,48.01],[50,50.02],[52,52.04],[55,55.0],[59,58.96],[62,61.9],[65,65.04],[69,69.04],[72,72.06],[76,75.97],[79,79.08],[83,82.86],[86,85.79]],"cello":[[36,35.99],[40,39.97],[43,43.0],[47,47.01],[50,50.02],[53,53.04],[57,57.0],[60,60.01],[64,63.97],[67,66.92],[71,71.06],[74,74.02],[77,77.04]],"dbass":[[30,30.01],[31,31.0],[36,36.01],[38,37.99],[40,40.0],[42,41.99],[44,43.99],[45,45.04],[46,45.97],[49,49.01],[52,52.04],[56,56.03],[59,58.96]],"pluck":[[38,38.01],[41,40.97],[44,43.97],[47,47.01],[50,50.02],[53,52.97],[56,55.99],[59,58.96],[62,62.02],[65,65.04],[68,68.03],[71,71.06],[74,74.02]],"eguitar":[[37,37.01],[40,40.0],[45,45.0],[48,48.01],[51,51.03],[54,54.03],[57,56.95],[60,59.96],[63,62.97],[66,66.03],[69,69.04],[72,72.06],[75,74.97],[78,78.17],[81,81.04],[84,84.06]],"ebass":[[25,25.13],[28,28.07],[31,30.97],[34,34.0],[37,37.01],[40,40.0],[43,42.96],[46,45.97],[49,49.01],[52,51.97],[55,55.0],[58,58.02],[61,61.01],[64,63.97],[67,67.08],[70,70.11],[73,73.01]],"drum":["r1","r2"],"block":["r1","r2"],"shaker":["r1","r2","r3","r4"]};
+const SMPDATA = {"marimba":[[41,41.07],[48,48.08],[55,55.0],[59,59.06],[65,65.04],[72,72.06],[79,79.08],[83,82.86],[89,88.77],[96,96.06]],"bells":[[79,78.77],[84,84.06],[91,91.08],[96,96.06]],"flute":[[60,60.06],[64,63.97],[69,69.04],[72,72.06],[76,75.97],[81,81.04],[84,84.06],[88,88.23],[93,93.04],[96,96.06]],"clarinet":[[50,50.02],[53,53.04],[58,58.02],[62,62.02],[65,65.04],[70,70.11],[74,74.02],[77,77.04],[82,82.11],[86,86.25]],"trumpet":[[53,52.97],[57,56.95],[60,59.96],[63,62.97],[67,67.08],[70,70.11],[74,74.02],[77,77.04],[81,81.04],[84,84.06]],"horn":[[33,32.93],[36,36.01],[39,38.98],[43,43.04],[46,45.97],[50,49.9],[53,52.97],[57,57.04],[60,59.96],[69,68.87],[74,74.02],[77,77.04]],"trombone":[[34,34.01],[37,37.01],[39,39.0],[41,41.0],[46,46.02],[50,50.02],[53,52.97],[60,59.96],[61,61.01],[63,62.97],[65,65.04]],"tuba":[[34,34.02],[39,39.0],[41,40.99],[46,46.06],[50,49.96],[53,52.97],[58,58.11]],"strings":[[55,55.0],[60,59.85],[64,64.04],[67,67.08],[72,72.06],[76,76.23],[79,79.08],[84,84.06],[88,88.23],[91,91.08],[96,96.06]],"viola":[[48,48.01],[50,50.02],[52,52.04],[55,55.0],[59,58.96],[62,61.9],[65,65.04],[69,69.04],[72,72.06],[76,75.97],[79,79.08],[83,82.86],[86,85.79]],"cello":[[36,35.99],[40,39.97],[43,43.0],[47,47.01],[50,50.02],[53,53.04],[57,57.0],[60,60.01],[64,63.97],[67,66.92],[71,71.06],[74,74.02],[77,77.04]],"dbass":[[30,30.01],[31,31.0],[36,36.01],[38,37.99],[40,40.0],[42,41.99],[44,43.99],[45,45.04],[46,45.97],[49,49.01],[52,52.04],[56,56.03],[59,58.96]],"pluck":[[38,38.01],[41,40.97],[44,43.97],[47,47.01],[50,50.02],[53,52.97],[56,55.99],[59,58.96],[62,62.02],[65,65.04],[68,68.03],[71,71.06],[74,74.02]],"eguitar":[[37,37.01],[40,40.0],[45,45.0],[48,48.01],[51,51.03],[54,54.03],[57,56.95],[60,59.96],[63,62.97],[66,66.03],[69,69.04],[72,72.06],[75,74.97],[78,78.17],[81,81.04],[84,84.06]],"ebass":[[25,25.13],[28,28.07],[31,30.97],[34,34.0],[37,37.01],[40,40.0],[43,42.96],[46,45.97],[49,49.01],[52,51.97],[55,55.0],[58,58.02],[61,61.01],[64,63.97],[67,67.08],[70,70.11],[73,73.01]],"drum":["r1","r2"],"block":["r1","r2"],"shaker":["r1","r2","r3","r4"],"drumkit":["kick_1","kick_2","kick_3","ftom_1","ftom_2","ftom_3","sidestick_1","sidestick_2","sidestick_3","snare_1","snare_2","snare_3","htom_1","htom_2","htom_3","hhclosed_1","hhclosed_2","hhclosed_3","hhopen_1","hhopen_2","hhopen_3","ride_1","ride_2","ride_3","crash_1","crash_2","crash_3"]};
 function builtins(){
   return [
     {id:'b-dots', builtin:true, name:'Dots', meaning:'Short, separate sounds (tap, click, pluck)', how:'Click to place a dot, or drag to place a row of dots.', style:'dots', label:'', color:'#E4572E', strokes:[], src:'synth', inst:'marimba', pitch:'steps', rev:false, rec:null, p:{bright:0.5, attack:0, len:0.4, wobble:0, echo:0.15}},
@@ -673,13 +677,17 @@ function loadSet(ctx, key){
       const name = Array.isArray(it) ? it[0] : it;
       const r = await fetch('/audio/instruments/' + key + '/' + name + '.mp3'); if(!r.ok) throw new Error('missing ' + key + '/' + name);
       const buf = await decodeAudio(ctx, await r.arrayBuffer());
-      return Array.isArray(it) ? {m: it[1], buf} : {m: null, buf};
+      return Array.isArray(it) ? {m: it[1], buf} : {m: null, name: it, buf};
     })).then(a => { SB[key] = a; }).catch(e => { console.warn('Samples failed to load', key, e); SBload[key] = null; });
   }
   return SBload[key];
 }
 function smpFor(inst, midi){
   const key = INST[inst] && INST[inst].smp, set = key && SB[key]; if(!set || !set.length) return null;
+  if(INST[inst].kit){
+    const piece = KIT[clamp(Math.round(midi), 0, KIT.length - 1)], opts = set.filter(x => x.name.startsWith(piece + '_'));
+    if(!opts.length) return null; return {buf: opts[Math.floor(Math.random() * opts.length)].buf, rate: 1};
+  }
   if(set[0].m === null){ const it = set[Math.floor(Math.random() * set.length)]; return {buf: it.buf, rate: Math.pow(2, (midi - INST[inst].root) / 24)}; }
   let best = set[0]; set.forEach(x => { if(Math.abs(x.m - midi) < Math.abs(best.m - midi)) best = x; });
   return {buf: best.buf, m: best.m};
@@ -703,9 +711,9 @@ function sampledHit(S, inst, dest, when, midi, gain, p){
   const sm = smpFor(inst, midi); if(!sm) return false;
   const ctx = S.ctx, src = track(S, ctx.createBufferSource()); src.buffer = sm.buf;
   const rate = sm.rate || Math.pow(2, (midi - sm.m) / 12); src.playbackRate.value = rate;
-  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200 + p.bright * p.bright * 18000;
-  const env = ctx.createGain(), att = 0.002 + p.attack * 0.4, len = sm.buf.duration / rate;
-  const hold = Math.min(len, 0.25 + p.len * 3.5);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = INST[inst].kit ? 20000 : 1200 + p.bright * p.bright * 18000;
+  const env = ctx.createGain(), att = INST[inst].kit ? 0.002 : 0.002 + p.attack * 0.4, len = sm.buf.duration / rate;
+  const hold = INST[inst].kit ? len : Math.min(len, 0.25 + p.len * 3.5);
   env.gain.setValueAtTime(0, when); env.gain.linearRampToValueAtTime(gain * 1.3, when + att);
   env.gain.setTargetAtTime(0, when + Math.max(att, hold), 0.12);
   src.connect(lp); lp.connect(env); env.connect(dest);
@@ -953,6 +961,7 @@ function soundFor(sym, part){
 /* mapping a mark to sound */
 function yToMidi(sym, y){
   let lo, hi;
+  if(sym.src !== 'rec' && INST[sym.inst] && INST[sym.inst].kit) return sym.pitch === 'fixed' ? 3 : Math.round((1 - y) * (KIT.length - 1));
   if(sym.src === 'rec'){ lo = 48; hi = 72; } else [lo, hi] = INST[sym.inst].range;
   if(sym.pitch === 'fixed') return sym.src === 'rec' ? 60 : Math.round((lo + hi) / 2);
   const m = hi - y * (hi - lo);
@@ -1224,9 +1233,20 @@ function drawScore(g, W, rowH, o){
   g.textAlign = 'right'; g.fillText('1:00', W - 4 * s, RH / 2); g.textAlign = 'left';
   for(let i = 0; i < n; i++){
     const y0 = RH + i * rowH;
-    g.strokeStyle = '#E2DACA'; g.lineWidth = 1; g.setLineDash([4 * s, 4 * s]);
-    [1 / 3, 2 / 3].forEach(f => { const y = Math.round(y0 + f * rowH) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); });
-    g.setLineDash([]);
+    const pi = P.partInfo[i];
+    if(pi && INST[pi.inst] && INST[pi.inst].kit){
+      /* one faint lane per kit part, named at the left edge */
+      g.font = '700 ' + (9.5 * s) + 'px Nunito, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+      for(let k = 0; k < KIT.length; k++){
+        const yy = rowY(i, 1 - k / (KIT.length - 1), rowH, RH, s);
+        g.strokeStyle = '#EFE9DC'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, Math.round(yy) + 0.5); g.lineTo(W, Math.round(yy) + 0.5); g.stroke();
+        g.fillStyle = '#A39A88'; g.fillText(KIT_NAMES[k], 3 * s, yy - 0.5);
+      }
+    } else {
+      g.strokeStyle = '#E2DACA'; g.lineWidth = 1; g.setLineDash([4 * s, 4 * s]);
+      [1 / 3, 2 / 3].forEach(f => { const y = Math.round(y0 + f * rowH) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); });
+      g.setLineDash([]);
+    }
     g.strokeStyle = '#2B2620'; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(0, y0); g.lineTo(W, y0); g.stroke();
   }
   const hideDyn = dynHidden();
@@ -1436,15 +1456,17 @@ function buildLabels(){
       '<button type="button" class="ms s" aria-pressed="' + !!P.solo[i] + '" title="Solo" aria-label="Solo part ' + (i + 1) + '">S</button></div>' +
       '<select aria-label="Part ' + (i + 1) + ' instrument or voice">' + instOptions() + '</select>' +
       '<input type="text" maxlength="40" placeholder="Sound / technique" aria-label="Part ' + (i + 1) + ' sound or technique">' +
-      '<div class="hl" aria-hidden="true"><span>High</span><svg viewBox="0 0 8 40" preserveAspectRatio="none"><path d="M4 2V38M1 6L4 2 7 6M1 34L4 38 7 34" stroke="#8F8676" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg><span>Low</span></div>';
+      '<div class="hl" aria-hidden="true"><span class="hl-top">High</span><svg viewBox="0 0 8 40" preserveAspectRatio="none"><path d="M4 2V38M1 6L4 2 7 6M1 34L4 38 7 34" stroke="#8F8676" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg><span class="hl-bot">Low</span></div>';
     const ia = d.querySelector('select'), ib = d.querySelector('input');
     ia.value = P.partInfo[i].inst; ib.value = P.partInfo[i].tech || '';
+    const setHL = () => { const kitOn = !!INST[ia.value].kit; d.querySelector('.hl-top').textContent = kitOn ? 'Crash' : 'High'; d.querySelector('.hl-bot').textContent = kitOn ? 'Kick' : 'Low'; };
+    setHL();
     ia.addEventListener('change', async () => {
-      P.partInfo[i].inst = ia.value; save();
+      P.partInfo[i].inst = ia.value; save(); setHL(); redraw();
       const key = INST[ia.value].smp;
       if(key && !SB[key]){ toast('Loading the ' + INST[ia.value].name.toLowerCase() + ' sounds...', 1800); await loadSet(ac(), key); }
       if(ia.value === 'piano') await loadPiano(ac());
-      if(playing){ pause(); play(); } else audition(symById('b-dots'), i, 0.5, 'stamp');
+      if(playing){ pause(); play(); } else audition(symById('b-dots'), i, INST[ia.value].kit ? 5 / 8 : 0.5, 'stamp');
     });
     ib.addEventListener('input', () => { P.partInfo[i].tech = ib.value; save(); });
     const [bm, bs] = d.querySelectorAll('.ms');

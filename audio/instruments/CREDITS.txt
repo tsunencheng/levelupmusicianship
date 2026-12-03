@@ -11,3 +11,6 @@ Trimmed, levelled and converted to MP3 from:
   eguitar (electric guitar), ebass (electric bass)
 - University of Iowa Electronic Music Studios, via nbrosowsky/tonejs-instruments (MIT)
   pluck (acoustic guitar)
+- Virtuosity Drums by Versilian Studios (CC0 1.0, public domain)
+  https://github.com/sfzinstruments/virtuosity_drums
+  drumkit (kick, floor tom, side stick, snare, high tom, hi-hats, ride, crash; mid microphone)
