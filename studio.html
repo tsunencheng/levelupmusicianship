@@ -64,7 +64,8 @@ button{cursor:pointer}
 
 /* paper cards */
 .paper{background:var(--paper);color:var(--paper-ink);border-radius:16px;box-shadow:0 0 0 2px #2E2257,0 14px 40px rgba(0,0,0,.35)}
-.head-card{padding:16px 20px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px 22px;align-items:end}
+.head-card{padding:14px 20px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px 28px;align-items:end}
+.tempo-cell{display:flex;flex-direction:column;gap:3px}
 .field{display:flex;align-items:flex-end;gap:8px}
 .field label{font-weight:800;white-space:nowrap;color:var(--paper-ink)}
 .field input{flex:1;min-width:0;border:0;border-bottom:2px solid var(--paper-ink);background:transparent;color:var(--paper-ink);padding:2px 4px;font-weight:700;border-radius:0}
@@ -76,7 +77,7 @@ button{cursor:pointer}
 .field select:focus{outline:none;border-bottom-color:#7F2CCB;background:#F7F1FF}
 .field select option{color:#2B2620;background:#fff}
 .tempo-note{font-size:13px;color:var(--paper-dim);font-weight:700}
-.parts-pick{display:flex;align-items:center;gap:10px;font-weight:800;grid-column:1/-1;flex-wrap:wrap}
+.parts-pick{display:flex;align-items:center;gap:10px;font-weight:800;flex-wrap:wrap;align-self:start}
 .parts-pick .seg{background:var(--paper-2);border-color:var(--paper-line)}
 .parts-pick .seg button{color:var(--paper-dim)}
 .parts-pick .seg button[aria-pressed="true"]{background:var(--paper-ink);color:var(--paper)}
@@ -102,6 +103,19 @@ button{cursor:pointer}
 .chip canvas{background:var(--paper);border-radius:6px;flex:none}
 .chip.add{border-style:dashed;color:var(--gold)}
 
+/* compact toolbar so the controls fit on one line */
+.toolbar{padding:8px 10px;gap:8px}
+.toolbar .tb-row{gap:8px}
+.toolbar .tb-group{gap:5px}
+.toolbar .btn{padding:5px 10px;font-size:13px;border-radius:10px;min-height:34px;gap:5px}
+.toolbar .btn svg{width:15px;height:15px}
+.toolbar .seg{padding:2px;border-radius:10px}
+.toolbar .seg button{padding:4px 7px;font-size:13px;min-height:30px;gap:4px;border-radius:8px}
+.toolbar .seg svg{width:15px;height:13px}
+.toolbar .seg.dyn button{font-size:15px;min-width:28px;padding:4px 5px}
+.toolbar .tb-label{font-size:11px}
+.toolbar .time{font-size:17px;min-width:70px}
+.toolbar .chip{min-height:40px;font-size:13px;padding:3px 9px 3px 5px}
 /* score */
 .score-card{padding:12px}
 .score-scroll{overflow-x:auto}
@@ -224,11 +238,7 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
 
   <section class="paper head-card" aria-label="Score details">
     <div class="field title"><label for="inTitle">Title:</label><input id="inTitle" type="text" maxlength="80" autocomplete="off"></div>
-    <div class="head-right">
-      <div class="field"><label for="inComposer">Composer(s):</label><input id="inComposer" type="text" maxlength="80" autocomplete="off"></div>
-      <div class="field"><label for="inTempo">Tempo:</label><select id="inTempo"></select></div>
-      <span class="tempo-note" id="tempoNote"></span>
-    </div>
+    <div class="field"><label for="inComposer">Composer(s):</label><input id="inComposer" type="text" maxlength="80" autocomplete="off"></div>
     <div class="parts-pick">
       <span>Number of parts</span>
       <div class="seg" role="group" aria-label="Number of parts">
@@ -236,6 +246,10 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
         <button type="button" data-parts="4" aria-pressed="true">4</button>
       </div>
       <small>One instrument can make more than one type of sound.</small>
+    </div>
+    <div class="tempo-cell">
+      <div class="field"><label for="inTempo">Tempo:</label><select id="inTempo"></select></div>
+      <span class="tempo-note" id="tempoNote"></span>
     </div>
   </section>
 
@@ -259,13 +273,18 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
           <button type="button" data-tool="erase" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12M4.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 19H8z"/></svg>Erase</button>
         </div>
+        <div class="seg" role="group" aria-label="Score look">
+          <button type="button" data-look="pencil" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>Pencil</button>
+          <button type="button" data-look="colour" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4" fill="#FF5FA8"/><circle cx="16" cy="9" r="4" fill="#6FE3FF"/><circle cx="12" cy="16" r="4" fill="#8BEA6E"/></svg>Colour</button>
+        </div>
         <button class="btn" id="btnUndo" type="button" aria-label="Undo" title="Undo (Ctrl+Z)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)"/></svg></button>
         <button class="btn" id="btnRedo" type="button" aria-label="Redo" title="Redo (Ctrl+Y)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -3)"/></svg></button>
       </div>
       <div class="tb-group">
-        <span class="tb-label">Dynamics</span>
         <div class="seg dyn" role="group" aria-label="Dynamics" id="dynSeg"></div>
       </div>
       <div class="tb-group">
@@ -280,15 +299,9 @@ dialog::backdrop{background:rgba(8,5,18,.7)}
       </div>
       <div class="spacer"></div>
       <div class="tb-group">
-        <div class="seg" role="group" aria-label="Score look">
-          <button type="button" data-look="pencil" aria-pressed="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>Pencil</button>
-          <button type="button" data-look="colour" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4" fill="#FF5FA8"/><circle cx="16" cy="9" r="4" fill="#6FE3FF"/><circle cx="12" cy="16" r="4" fill="#8BEA6E"/></svg>Colour</button>
-        </div>
-        <button class="btn gold" id="btnMp3" type="button">
+        <button class="btn gold" id="btnMp3" type="button" title="Download your soundscape as an MP3" aria-label="Download MP3">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-          <span id="mp3Label">Download MP3</span></button>
+          <span id="mp3Label">MP3</span></button>
         <details class="menu" id="moreMenu">
           <summary class="btn" aria-label="More options">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
@@ -1661,7 +1674,7 @@ async function renderMix(){
 }
 async function exportMp3(){
   if(!P.marks.some(m => m.part < P.parts)){ toast('Draw some sounds on the score first.'); return; }
-  const btn = $('#btnMp3'), lab = $('#mp3Label'); btn.disabled = true; lab.textContent = 'Making your MP3...';
+  const btn = $('#btnMp3'), lab = $('#mp3Label'); btn.disabled = true; lab.textContent = 'Making...';
   if(playing) pause();
   try {
     await loadLame();
@@ -1672,7 +1685,7 @@ async function exportMp3(){
     const enc = new lamejs.Mp3Encoder(2, buf.sampleRate, 160), parts = [];
     for(let i = 0, k = 0; i < n; i += 1152, k++){
       const b = enc.encodeBuffer(l16.subarray(i, i + 1152), r16.subarray(i, i + 1152)); if(b.length) parts.push(new Uint8Array(b));
-      if(k % 300 === 0){ lab.textContent = 'Making your MP3... ' + Math.round(i / n * 100) + '%'; await new Promise(r => setTimeout(r, 0)); }
+      if(k % 300 === 0){ lab.textContent = Math.round(i / n * 100) + '%'; await new Promise(r => setTimeout(r, 0)); }
     }
     const fl = enc.flush(); if(fl.length) parts.push(new Uint8Array(fl));
     download(new Blob(parts, {type:'audio/mpeg'}), slug() + '.mp3');
@@ -1680,7 +1693,7 @@ async function exportMp3(){
   } catch(e){
     console.warn(e); toast('Sorry, the MP3 could not be made. Please try again.');
   }
-  btn.disabled = false; lab.textContent = 'Download MP3';
+  btn.disabled = false; lab.textContent = 'MP3';
 }
 function wrapLines(g, text, maxW){
   const out = []; String(text || '').split(/\n/).forEach(par => { let line = ''; par.split(/\s+/).forEach(w => { const t = line ? line + ' ' + w : w; if(g.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }); out.push(line); });
