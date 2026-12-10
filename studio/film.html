@@ -189,9 +189,22 @@ textarea.why{background:var(--deep);border:1px solid var(--line);border-radius:1
 .tl-heads{flex:none;width:var(--head-w);border-right:1px solid var(--line);background:var(--panel-2)}
 .tl-heads .hd-ruler{height:24px;border-bottom:1px solid var(--line)}
 .tl-heads .hd-film{height:44px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:800;color:var(--ink-dim)}
-.th{position:relative;border-left:5px solid var(--tk);cursor:pointer;height:46px;border-bottom:1px solid var(--line);padding:4px 8px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.th{position:relative;border-left:5px solid transparent;cursor:pointer;height:46px;border-bottom:1px solid var(--line);padding:4px 8px;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .th input.tname{background:transparent;border:0;font-weight:900;font-size:13px;width:100%;padding:0;color:var(--ink)}
 .th.active{background:#3E2E70;box-shadow:inset 0 0 0 2px var(--tk)}
+.th .swatch{position:absolute;left:-5px;top:0;bottom:0;width:13px;border:0;padding:0;background:var(--tk);cursor:pointer;border-radius:0}
+.th .swatch:hover{width:16px;box-shadow:0 0 0 2px #fff inset}
+.th{padding-left:14px!important}
+.lane{background:color-mix(in srgb,var(--tk) 4%,transparent)}
+.colpop{position:absolute;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:4px;width:230px}
+.cp-title{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-dim);margin:4px 2px 2px}
+.cp-fn{display:flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:8px;padding:5px 6px;font-weight:800;font-size:14px;text-align:left}
+.cp-fn:hover{background:var(--panel-2)}
+.cp-fn span{width:18px;height:18px;border-radius:50%;flex:none}
+.cp-fn[aria-pressed="true"]{background:var(--panel-2);box-shadow:inset 0 0 0 2px var(--gold)}
+.cp-row{display:flex;gap:6px;flex-wrap:wrap;padding:2px}
+.cp-sw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+.cp-sw[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
 .th.active input.tname{color:var(--tk)}
 .th.active::after{content:'';position:absolute;right:-1px;top:50%;transform:translateY(-50%);border:7px solid transparent;border-right-color:var(--tk)}
 .lane.active{background:color-mix(in srgb,var(--tk) 9%,transparent);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--tk) 55%,transparent),inset 0 -2px 0 color-mix(in srgb,var(--tk) 55%,transparent)}
@@ -425,7 +438,7 @@ table.cues th{color:var(--ink-dim);font-size:12px;text-transform:uppercase;lette
       <h2 id="helpTitle">How it works</h2>
       <ol>
         <li><b>Choose a scene</b> (or use your own video). Watch it a few times. What is happening, and how should the audience feel?</li>
-        <li><b>Add sounds.</b> Click a track name to choose your track (it lights up). Drag a sound effect, loop or stinger onto a track, or press the green + to add it to your chosen track at the gold playhead. Press the play button on a sound to hear it first.</li>
+        <li><b>Add sounds.</b> Click a track name to choose your track (it lights up). Click the coloured strip on the left of a track to change its colour, for example to match the function of film music that track is for. Drag a sound effect, loop or stinger onto a track, or press the green + to add it to your chosen track at the gold playhead. Press the play button on a sound to hear it first.</li>
         <li><b>Loop or trim.</b> Like GarageBand: drag the <b>top right corner</b> of a sound to loop it (repeat it again and again). Drag the <b>bottom right corner</b> to trim it shorter.</li>
         <li><b>Line it up.</b> Click the scene strip to jump to a moment. Drag sounds so they hit exactly when the action happens. Use the arrow keys to nudge a selected sound.</li>
         <li><b>Shape each sound.</b> Click a sound on the timeline and change its <b>Dynamics</b> (how loud, fade in and out), <b>Pitch</b> (higher or lower) and <b>Duration</b> (how long, how fast).</li>
@@ -1137,7 +1150,9 @@ const DB = {
 let P = null, SCENE = null, ownFileObj = null;
 let sel = null, cursorT = 0, playing = false, t0 = 0, liveSrcs = [], undoStack = [], redoStack = [];
 let pps = 30, zoomK = 0, activeTrack = 0;
-const TRACK_COLS = ['#FF5FA8', '#6FE3FF', '#FFC857', '#8BEA6E', '#C9A3FF', '#FF9F5A'];
+const TRACK_COLS = ['#FF9F5A', '#5DD6B0', '#9AA4FF', '#E4572E', '#C2B8A3', '#7FA7C9'];
+const EXTRA_COLS = ['#FF9F5A', '#5DD6B0', '#9AA4FF', '#E4572E', '#C2B8A3', '#7FA7C9', '#F7EEDC'];
+function tcol(i){ return (P && P.tracks[i] && P.tracks[i].col) || TRACK_COLS[i]; }
 function setActive(i){
   if(i == null || i === activeTrack) return; activeTrack = i;
   $$('.th').forEach(h => h.classList.toggle('active', +h.dataset.track === i));
@@ -1396,8 +1411,8 @@ function innerW(){ return Math.ceil((dur() + 0.6) * pps); }
 function renderHeads(){
   const h = $('#heads'); h.querySelectorAll('.th').forEach(e => e.remove());
   P.tracks.forEach((t, i) => {
-    const d = document.createElement('div'); d.className = 'th' + (i === activeTrack ? ' active' : ''); d.dataset.track = i; d.style.setProperty('--tk', TRACK_COLS[i]);
-    d.innerHTML = '<input class="tname" value="' + esc(t.name) + '" maxlength="20" aria-label="Track name">' +
+    const d = document.createElement('div'); d.className = 'th' + (i === activeTrack ? ' active' : ''); d.dataset.track = i; d.style.setProperty('--tk', tcol(i));
+    d.innerHTML = '<button class="swatch" type="button" aria-label="Change track colour" title="Change track colour"></button><input class="tname" value="' + esc(t.name) + '" maxlength="20" aria-label="Track name">' +
       '<div class="row"><button class="ms m" type="button" aria-pressed="' + t.mute + '" title="Mute">M</button><button class="ms s" type="button" aria-pressed="' + t.solo + '" title="Solo (only hear this track)">S</button>' +
       '<input type="range" min="0" max="1" step="0.05" value="' + t.vol + '" aria-label="Track volume" title="Track volume"></div>';
     h.appendChild(d);
@@ -1407,7 +1422,7 @@ function renderLanes(){
   tlInner.style.width = innerW() + 'px';
   lanesEl.innerHTML = '';
   for(let i = 0; i < NTRACKS; i++){
-    const l = document.createElement('div'); l.className = 'lane' + (i === activeTrack ? ' active' : ''); l.dataset.track = i; l.style.setProperty('--tk', TRACK_COLS[i]);
+    const l = document.createElement('div'); l.className = 'lane' + (i === activeTrack ? ' active' : ''); l.dataset.track = i; l.style.setProperty('--tk', tcol(i));
     const after = document.createElement('div'); after.className = 'after'; after.style.left = (dur() * pps) + 'px'; l.appendChild(after);
     lanesEl.appendChild(l);
   }
@@ -1565,6 +1580,7 @@ $('#heads').addEventListener('input', e => {
 });
 $('#heads').addEventListener('pointerdown', e => { const th = e.target.closest('.th'); if(th) setActive(+th.dataset.track); });
 $('#heads').addEventListener('click', e => {
+  const sw = e.target.closest('.swatch'); if(sw){ openColours(+sw.closest('.th').dataset.track, sw); return; }
   const b = e.target.closest('.ms'); if(!b) return; const th = b.closest('.th'), t = P.tracks[+th.dataset.track];
   if(b.classList.contains('m')) t.mute = !t.mute; else t.solo = !t.solo;
   b.setAttribute('aria-pressed', b.classList.contains('m') ? t.mute : t.solo); applyMix(); save();
@@ -2052,6 +2068,28 @@ vid.addEventListener('click', togglePlay);
 window.addEventListener('beforeunload', () => { if(P) try { localStorage.setItem(KEY + ':' + P.sceneKey, serial(P)); } catch(e){} });
 buildKbd();
 renderPicker();
+
+/* ================= track colour picker ================= */
+const colPop = document.createElement('div'); colPop.className = 'colpop'; colPop.hidden = true; document.body.appendChild(colPop);
+let colTrack = null;
+function openColours(i, anchor){
+  colTrack = i; const cur = tcol(i);
+  colPop.innerHTML = '<div class="cp-title">Match a function</div>' +
+    TAGS.map(t => '<button type="button" class="cp-fn" data-col="' + t.c + '" data-fn="' + t.k + '" aria-pressed="' + (cur === t.c) + '"><span style="background:' + t.c + '"></span>' + t.name + '</button>').join('') +
+    '<div class="cp-title">Other colours</div><div class="cp-row">' + EXTRA_COLS.map(c => '<button type="button" class="cp-sw" data-col="' + c + '" aria-pressed="' + (cur === c) + '" style="background:' + c + '" aria-label="Colour"></button>').join('') + '</div>';
+  colPop.hidden = false;
+  const r = anchor.getBoundingClientRect(), h = colPop.offsetHeight;
+  colPop.style.left = (r.right + 8 + window.scrollX) + 'px';
+  colPop.style.top = (Math.max(8, Math.min(window.innerHeight - h - 8, r.top - 10)) + window.scrollY) + 'px';
+}
+colPop.addEventListener('click', e => {
+  const b = e.target.closest('[data-col]'); if(!b || colTrack == null) return;
+  snapshot(); const t = P.tracks[colTrack]; t.col = b.dataset.col;
+  if(b.dataset.fn && (/^Track \d+$/.test(t.name) || TAGS.some(x => x.name === t.name))) t.name = TAG(b.dataset.fn).name;
+  colPop.hidden = true; setActive(colTrack); renderHeads(); renderLanes(); save();
+});
+document.addEventListener('pointerdown', e => { if(!colPop.hidden && !colPop.contains(e.target) && !e.target.closest('.swatch')) colPop.hidden = true; });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') colPop.hidden = true; });
 </script>
 </body>
 </html>
