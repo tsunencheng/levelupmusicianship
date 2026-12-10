@@ -189,8 +189,12 @@ textarea.why{background:var(--deep);border:1px solid var(--line);border-radius:1
 .tl-heads{flex:none;width:var(--head-w);border-right:1px solid var(--line);background:var(--panel-2)}
 .tl-heads .hd-ruler{height:24px;border-bottom:1px solid var(--line)}
 .tl-heads .hd-film{height:44px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:800;color:var(--ink-dim)}
-.th{height:46px;border-bottom:1px solid var(--line);padding:4px 8px;display:flex;flex-direction:column;justify-content:center;gap:3px}
-.th input.tname{background:transparent;border:0;font-weight:900;font-size:13px;width:100%;padding:0}
+.th{position:relative;border-left:5px solid var(--tk);cursor:pointer;height:46px;border-bottom:1px solid var(--line);padding:4px 8px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.th input.tname{background:transparent;border:0;font-weight:900;font-size:13px;width:100%;padding:0;color:var(--ink)}
+.th.active{background:#3E2E70;box-shadow:inset 0 0 0 2px var(--tk)}
+.th.active input.tname{color:var(--tk)}
+.th.active::after{content:'';position:absolute;right:-1px;top:50%;transform:translateY(-50%);border:7px solid transparent;border-right-color:var(--tk)}
+.lane.active{background:color-mix(in srgb,var(--tk) 9%,transparent);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--tk) 55%,transparent),inset 0 -2px 0 color-mix(in srgb,var(--tk) 55%,transparent)}
 .th input.tname:focus{background:var(--deep)}
 .th .row{gap:4px;flex-wrap:nowrap}
 .th{gap:2px}
@@ -216,10 +220,13 @@ body.in-studio .wrap{gap:8px}
 .clip{position:absolute;top:2px;height:40px;border-radius:8px;background:var(--cc);border:2px solid rgba(255,255,255,.18);overflow:hidden;cursor:grab;touch-action:none;box-shadow:0 2px 0 rgba(0,0,0,.4)}
 .clip.sel{border-color:#fff;box-shadow:0 0 0 2px var(--gold),0 2px 0 rgba(0,0,0,.4);z-index:3}
 .clip canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
-.clip .cn{position:absolute;left:6px;top:3px;right:10px;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.7);pointer-events:none}
+.clip .cn{position:absolute;left:6px;top:3px;right:20px;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.7);pointer-events:none}
 .clip .ct{position:absolute;left:5px;bottom:3px;font-size:10px;font-weight:900;border-radius:5px;padding:0 5px;color:#120C24;background:var(--tc);pointer-events:none;white-space:nowrap}
 .clip .stripe{position:absolute;left:0;right:0;top:0;height:4px;background:var(--tc);pointer-events:none}
-.clip .hr{position:absolute;right:0;top:0;bottom:0;width:10px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35))}
+.clip .hr{position:absolute;right:0;top:50%;bottom:0;width:12px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35))}
+.clip .hl{position:absolute;right:0;top:0;height:50%;width:18px;cursor:ew-resize;display:flex;align-items:flex-start;justify-content:flex-end;padding:2px 2px 0 0;color:#fff;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25));border-bottom-left-radius:6px;opacity:.75}
+.clip .hl:hover,.clip.sel .hl{opacity:1;background:rgba(255,255,255,.3)}
+.clip .hl svg{width:11px;height:11px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
 .clip .fade{position:absolute;top:0;bottom:0;pointer-events:none}
 .playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--gold);pointer-events:none;z-index:5;box-shadow:0 0 6px rgba(255,200,87,.7)}
 .playhead::before{content:'';position:absolute;left:-6px;top:0;border:7px solid transparent;border-top-color:var(--gold)}
@@ -374,7 +381,7 @@ table.cues th{color:var(--ink-dim);font-size:12px;text-transform:uppercase;lette
         <button class="btn" id="btnRedo" type="button" aria-label="Redo" title="Redo (Ctrl+Y)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -3)"/></svg></button>
         <label class="zoom">Zoom <input type="range" id="zoom" min="0" max="1" step="0.01" value="0"></label>
-        <span class="tl-help">Drag sounds onto a track. Drag a sound to move it, drag its right edge to change its length.</span>
+        <span class="tl-help">Click a track to choose it. Drag a corner of a sound: top right loops, bottom right trims.</span>
         <div class="spacer"></div>
         <button class="btn" id="btnCues" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
@@ -418,7 +425,8 @@ table.cues th{color:var(--ink-dim);font-size:12px;text-transform:uppercase;lette
       <h2 id="helpTitle">How it works</h2>
       <ol>
         <li><b>Choose a scene</b> (or use your own video). Watch it a few times. What is happening, and how should the audience feel?</li>
-        <li><b>Add sounds.</b> Drag a sound effect, loop or stinger onto a track, or press the green + to add it at the gold playhead. Press the play button on a sound to hear it first.</li>
+        <li><b>Add sounds.</b> Click a track name to choose your track (it lights up). Drag a sound effect, loop or stinger onto a track, or press the green + to add it to your chosen track at the gold playhead. Press the play button on a sound to hear it first.</li>
+        <li><b>Loop or trim.</b> Like GarageBand: drag the <b>top right corner</b> of a sound to loop it (repeat it again and again). Drag the <b>bottom right corner</b> to trim it shorter.</li>
         <li><b>Line it up.</b> Click the scene strip to jump to a moment. Drag sounds so they hit exactly when the action happens. Use the arrow keys to nudge a selected sound.</li>
         <li><b>Shape each sound.</b> Click a sound on the timeline and change its <b>Dynamics</b> (how loud, fade in and out), <b>Pitch</b> (higher or lower) and <b>Duration</b> (how long, how fast).</li>
         <li><b>Say why.</b> Give each important sound a function: Sense of Locale, Dramatic Effect, Mood and Character, Foreshadowing or Pace and Action. Write a few words about why you chose it.</li>
@@ -1093,6 +1101,7 @@ function fmt(s, dp){ s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m
 let toastTimer;
 function toast(msg, ms){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3200); }
 function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); }
+const LOOPICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
 const ICON = {
   play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
   stop:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
@@ -1127,7 +1136,13 @@ const DB = {
 /* ================= state ================= */
 let P = null, SCENE = null, ownFileObj = null;
 let sel = null, cursorT = 0, playing = false, t0 = 0, liveSrcs = [], undoStack = [], redoStack = [];
-let pps = 30, zoomK = 0;
+let pps = 30, zoomK = 0, activeTrack = 0;
+const TRACK_COLS = ['#FF5FA8', '#6FE3FF', '#FFC857', '#8BEA6E', '#C9A3FF', '#FF9F5A'];
+function setActive(i){
+  if(i == null || i === activeTrack) return; activeTrack = i;
+  $$('.th').forEach(h => h.classList.toggle('active', +h.dataset.track === i));
+  $$('.lane').forEach(l => l.classList.toggle('active', +l.dataset.track === i));
+}
 const bankBufs = new Map();
 function newProject(scene){
   return {v:1, sceneKey:scene.key, sceneName:scene.title, dur:scene.dur || 30, own:!!scene.own, videoVol:0,
@@ -1163,7 +1178,7 @@ async function bankBuffer(id){
 }
 
 /* ================= clip audio ================= */
-function clipKey(c){ return [c.type, c.ref, c.pitch, c.bpm, (c.layers || []).join(''), c.inst, c.notes ? c.notes.length + ':' + c.notes.map(n => n.t.toFixed(2) + n.m).join('') : ''].join('|'); }
+function clipKey(c){ return [c.type, c.ref, c.repeat ? 'r' : '', c.pitch, c.bpm, (c.layers || []).join(''), c.inst, c.notes ? c.notes.length + ':' + c.notes.map(n => n.t.toFixed(2) + n.m).join('') : ''].join('|'); }
 async function clipAudio(c){
   const k = clipKey(c);
   if(c._a && c._k === k) return c._a;
@@ -1171,11 +1186,16 @@ async function clipAudio(c){
   if(c.type === 'sfx') a = {buf: await sfxBuffer(c.ref), rate: semiRate(c.pitch), loop: !!c.repeat};
   else if(c.type === 'rec') a = {buf: await bankBuffer(c.ref), rate: semiRate(c.pitch), loop: !!c.repeat};
   else if(c.type === 'loop'){ const L = libDef('loop', c.ref); a = {buf: await loopBuffer(c.ref, c.bpm || L.bpm, c.pitch || 0, c.layers), rate:1, loop:true}; }
-  else if(c.type === 'sting') a = {buf: await stingBuffer(c.ref, c.pitch || 0), rate:1, loop:false};
-  else if(c.type === 'mel') a = {buf: await melodyBuffer(c.notes, c.inst, c.pitch || 0), rate:1, loop:false};
+  else if(c.type === 'sting') a = {buf: await stingBuffer(c.ref, c.pitch || 0), rate:1, loop: !!c.repeat};
+  else if(c.type === 'mel') a = {buf: await melodyBuffer(c.notes, c.inst, c.pitch || 0), rate:1, loop: !!c.repeat};
   if(!a || !a.buf) return null;
+  /* one repeat, in seconds of the buffer */
+  a.period = a.buf.duration;
+  if(c.type === 'sting'){ const S = libDef('sting', c.ref); a.period = Math.min(a.buf.duration, S.dur); }
+  if(c.type === 'mel') a.period = Math.min(a.buf.duration, Math.max(0.25, Math.ceil((c.notes.reduce((m, n) => Math.max(m, n.t + n.d), 0) + 0.2) * 4) / 4));
   a.peaks = null; c._a = a; c._k = k; return a;
 }
+function repeatLen(a){ return a.period / a.rate; }
 function naturalLen(c, a){
   if(c.type === 'loop') return Math.max(8, (a.buf.duration) * 2);
   if(c.type === 'mel') return c.notes.reduce((m, n) => Math.max(m, n.t + n.d), 0.3) + 0.8;
@@ -1195,7 +1215,7 @@ function scheduleClip(ctx, dest, c, a, base, T, list){
   const from = Math.max(c.start, T), when = base + (from - T), into = from - c.start;
   const s = ctx.createBufferSource(); s.buffer = a.buf; s.playbackRate.value = a.rate;
   let off = into * a.rate;
-  if(a.loop){ s.loop = true; s.loopStart = 0; s.loopEnd = a.buf.duration; off = off % a.buf.duration; }
+  if(a.loop){ s.loop = true; s.loopStart = 0; s.loopEnd = a.period; off = off % a.period; }
   else if(off >= a.buf.duration) return;
   const g = ctx.createGain(), vol = DYN[c.dyn][2];
   const fi = Math.min(c.fadeIn || 0, c.len / 2), fo = Math.min(c.fadeOut || 0, c.len / 2);
@@ -1353,7 +1373,9 @@ async function addClip(kind, ref, track, time, extra){
   if(kind === 'sfx' && def.loopable) len = Math.max(len, 6);
   if(c.start + 0.2 > dur()) c.start = Math.max(0, dur() - len);
   c.len = clamp(len, 0.1, dur() - c.start);
-  c.track = track != null ? track : freeTrack(c.start, c.len, sel ? (P.clips.find(x => x.id === sel) || {}).track : null);
+  c.track = track != null ? track : freeTrack(c.start, c.len, activeTrack);
+  if(track == null && c.track !== activeTrack) toast(P.tracks[activeTrack].name + ' already has a sound there, so this went on ' + P.tracks[c.track].name + '.');
+  setActive(c.track);
   snapshot(); P.clips.push(c); sel = c.id; renderAll(); reschedule(); save();
   return c;
 }
@@ -1374,7 +1396,7 @@ function innerW(){ return Math.ceil((dur() + 0.6) * pps); }
 function renderHeads(){
   const h = $('#heads'); h.querySelectorAll('.th').forEach(e => e.remove());
   P.tracks.forEach((t, i) => {
-    const d = document.createElement('div'); d.className = 'th'; d.dataset.track = i;
+    const d = document.createElement('div'); d.className = 'th' + (i === activeTrack ? ' active' : ''); d.dataset.track = i; d.style.setProperty('--tk', TRACK_COLS[i]);
     d.innerHTML = '<input class="tname" value="' + esc(t.name) + '" maxlength="20" aria-label="Track name">' +
       '<div class="row"><button class="ms m" type="button" aria-pressed="' + t.mute + '" title="Mute">M</button><button class="ms s" type="button" aria-pressed="' + t.solo + '" title="Solo (only hear this track)">S</button>' +
       '<input type="range" min="0" max="1" step="0.05" value="' + t.vol + '" aria-label="Track volume" title="Track volume"></div>';
@@ -1385,7 +1407,7 @@ function renderLanes(){
   tlInner.style.width = innerW() + 'px';
   lanesEl.innerHTML = '';
   for(let i = 0; i < NTRACKS; i++){
-    const l = document.createElement('div'); l.className = 'lane'; l.dataset.track = i;
+    const l = document.createElement('div'); l.className = 'lane' + (i === activeTrack ? ' active' : ''); l.dataset.track = i; l.style.setProperty('--tk', TRACK_COLS[i]);
     const after = document.createElement('div'); after.className = 'after'; after.style.left = (dur() * pps) + 'px'; l.appendChild(after);
     lanesEl.appendChild(l);
   }
@@ -1396,7 +1418,7 @@ function clipEl(c){
   const tg = TAG(c.tag);
   d.style.setProperty('--cc', KINDS[c.type].c); if(tg) d.style.setProperty('--tc', tg.c);
   d.style.left = (c.start * pps) + 'px'; d.style.width = Math.max(6, c.len * pps) + 'px';
-  d.innerHTML = '<canvas></canvas>' + (tg ? '<div class="stripe"></div>' : '') + '<div class="cn">' + esc(c.name) + '</div>' + (tg ? '<div class="ct">' + tg.name + '</div>' : '') + '<div class="hr" title="Drag to change the length"></div>';
+  d.innerHTML = '<canvas></canvas>' + (tg ? '<div class="stripe"></div>' : '') + '<div class="cn">' + esc(c.name) + '</div>' + (tg ? '<div class="ct">' + tg.name + '</div>' : '') + '<div class="hl" title="Drag to loop (repeat) this sound">' + LOOPICO + '</div><div class="hr" title="Drag to trim (shorten or lengthen) this sound"></div>';
   d.title = c.name + ' (' + c.start.toFixed(1) + 's to ' + (c.start + c.len).toFixed(1) + 's)';
   requestAnimationFrame(() => drawClipWave(c, d));
   return d;
@@ -1412,10 +1434,16 @@ function drawClipWave(c, d){
   for(let x = 0; x < w; x++){
     const t0x = x / pps, t1x = (x + 1) / pps;
     let i0 = Math.floor(t0x * a.rate * sr), i1 = Math.floor(t1x * a.rate * sr), pk = 0;
-    for(let i = i0; i < i1; i += Math.max(1, Math.floor((i1 - i0) / 40))){ let j = i; if(a.loop) j = i % data.length; else if(j >= data.length) break; const v = Math.abs(data[j]); if(v > pk) pk = v; }
+    const per = Math.max(1, Math.floor(a.period * sr));
+    for(let i = i0; i < i1; i += Math.max(1, Math.floor((i1 - i0) / 40))){ let j = i; if(a.loop) j = i % per; else if(j >= data.length) break; const v = Math.abs(data[j]); if(v > pk) pk = v; }
     let f = 1; const t = t0x; if(c.fadeIn && t < c.fadeIn) f = t / c.fadeIn; if(c.fadeOut && t > c.len - c.fadeOut) f = Math.min(f, (c.len - t) / c.fadeOut);
     const hh = Math.max(0.5, pk * vol * f * (h - 14));
     g.fillRect(x, h / 2 + 4 - hh / 2, 1, hh);
+  }
+  /* where each repeat starts, like GarageBand's loop notches */
+  if(a.loop){
+    const step = repeatLen(a) * pps; if(step < 4) return;
+    for(let x = step; x < w - 2; x += step){ g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(Math.round(x), 0, 2, h); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(Math.round(x) + 1, 0, 5, 0, Math.PI); g.fill(); }
   }
 }
 function drawRuler(){
@@ -1476,11 +1504,12 @@ let scrub = false;
 let DRAG = null;
 lanesEl.addEventListener('pointerdown', e => {
   const el = e.target.closest('.clip');
-  if(!el){ if(e.target.closest('.lane')){ sel = null; $$('.clip.sel').forEach(c => c.classList.remove('sel')); renderInsp(); seek(timeAt(e.clientX)); } return; }
+  if(!el){ if(e.target.closest('.lane')){ setActive(+e.target.closest('.lane').dataset.track); sel = null; $$('.clip.sel').forEach(c => c.classList.remove('sel')); renderInsp(); seek(timeAt(e.clientX)); } return; }
   e.preventDefault();
   const c = P.clips.find(x => x.id === el.dataset.id); if(!c) return;
   if(sel !== c.id){ sel = c.id; $$('.clip.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); renderInsp(); }
-  DRAG = {c, el, mode:e.target.classList.contains('hr') ? 'len' : 'move', x0:e.clientX, y0:e.clientY, start:c.start, len:c.len, track:c.track, moved:false, snap:serial({clips:P.clips, tracks:P.tracks})};
+  setActive(c.track);
+  DRAG = {c, el, mode:e.target.closest('.hl') ? 'loop' : e.target.classList.contains('hr') ? 'len' : 'move', rep0:!!c.repeat, x0:e.clientX, y0:e.clientY, start:c.start, len:c.len, track:c.track, moved:false, snap:serial({clips:P.clips, tracks:P.tracks})};
   el.setPointerCapture(e.pointerId);
 });
 lanesEl.addEventListener('pointermove', e => {
@@ -1488,9 +1517,19 @@ lanesEl.addEventListener('pointermove', e => {
   const dx = (e.clientX - DRAG.x0) / pps, c = DRAG.c;
   if(!DRAG.moved && Math.abs(e.clientX - DRAG.x0) < 3 && Math.abs(e.clientY - DRAG.y0) < 3) return;
   DRAG.moved = true;
-  if(DRAG.mode === 'len'){
-    c.len = clamp(DRAG.len + dx, 0.1, dur() - c.start);
+  if(DRAG.mode === 'len' || DRAG.mode === 'loop'){
+    const a = c._a, max = dur() - c.start;
+    if(DRAG.mode === 'loop' || c.type === 'loop'){
+      if(c.type !== 'loop' && !c.repeat && a){ c.repeat = true; DRAG.relooped = true; }
+      c.len = clamp(DRAG.len + dx, 0.1, max);
+    } else {
+      /* trimming can't go past the end of the sound unless it is already looping */
+      const nat = a ? (c.repeat ? max : naturalLen(c, a)) : max;
+      c.len = clamp(DRAG.len + dx, 0.1, Math.min(max, Math.max(nat, DRAG.len)));
+    }
     DRAG.el.style.width = Math.max(6, c.len * pps) + 'px';
+    if(DRAG.relooped){ DRAG.relooped = false; clipAudio(c).then(() => drawClipWave(c)); }
+    else drawClipWave(c, DRAG.el);
   } else {
     let s = clamp(DRAG.start + dx, 0, Math.max(0, dur() - 0.1));
     const ph = cursorT; if(Math.abs(s - ph) * pps < 8) s = ph;   /* snap to the playhead */
@@ -1524,6 +1563,7 @@ $('#heads').addEventListener('input', e => {
   else if(e.target.type === 'range'){ t.vol = +e.target.value; applyMix(); }
   save();
 });
+$('#heads').addEventListener('pointerdown', e => { const th = e.target.closest('.th'); if(th) setActive(+th.dataset.track); });
 $('#heads').addEventListener('click', e => {
   const b = e.target.closest('.ms'); if(!b) return; const th = b.closest('.th'), t = P.tracks[+th.dataset.track];
   if(b.classList.contains('m')) t.mute = !t.mute; else t.solo = !t.solo;
@@ -1560,7 +1600,8 @@ function renderInsp(){
   h += '<div class="ctl"><div class="ctl-title t-dur">Duration</div>' +
     '<label>Length: <span class="val" id="lenVal">' + c.len.toFixed(1) + 's</span><input type="range" id="len" min="0.1" max="' + Math.max(0.2, dur() - c.start).toFixed(1) + '" step="0.1" value="' + c.len.toFixed(1) + '"></label>';
   if(c.type === 'loop') h += '<label>Tempo: <span class="val" id="bpmVal">' + c.bpm + ' bpm, ' + tempoWord(c.bpm) + '</span><input type="range" id="bpm" min="' + Math.round(L.bpm * 0.6) + '" max="' + Math.round(L.bpm * 1.4) + '" step="2" value="' + c.bpm + '"></label>';
-  if(c.type === 'sfx' || c.type === 'rec') h += '<label class="check"><input type="checkbox" id="repeat"' + (c.repeat ? ' checked' : '') + '> Repeat the sound to fill the length</label>';
+  if(c.type !== 'loop') h += '<label class="check"><input type="checkbox" id="repeat"' + (c.repeat ? ' checked' : '') + '> Loop: repeat the sound to fill the length</label>';
+  else h += '<p class="note">Loops always repeat. Drag the top right corner on the timeline to make it longer.</p>';
   h += '</div>';
   if(c.type === 'loop') h += '<div class="ctl"><div class="ctl-title">Instruments<small>Switch parts on and off</small></div><div class="layers" id="layers">' +
     L.layers.map((ly, i) => '<button class="chip" type="button" data-layer="' + i + '" aria-pressed="' + (c.layers[i] !== false) + '">' + esc(ly.name) + '</button>').join('') + '</div></div>';
@@ -1630,7 +1671,7 @@ document.addEventListener('keydown', e => {
     refreshClipView(c); renderInsp(); save(); return;
   }
   if(c && (e.key === 'ArrowUp' || e.key === 'ArrowDown')){
-    e.preventDefault(); const nt = clamp(c.track + (e.key === 'ArrowUp' ? -1 : 1), 0, NTRACKS - 1); if(nt !== c.track){ snapshot(); c.track = nt; renderLanes(); save(); } return;
+    e.preventDefault(); const nt = clamp(c.track + (e.key === 'ArrowUp' ? -1 : 1), 0, NTRACKS - 1); if(nt !== c.track){ snapshot(); c.track = nt; activeTrack = nt; renderHeads(); renderLanes(); save(); } return;
   }
   if(e.key === 'Home'){ seek(0); }
 });
@@ -1978,7 +2019,7 @@ async function openScene(scene, project){
   P = project || loadSaved(scene.key) || newProject(scene);
   P.sceneKey = scene.key; P.sceneName = scene.title; P.dur = Math.round(D * 100) / 100; P.own = !!scene.own;
   P.clips.forEach(c => { c.len = Math.min(c.len, Math.max(0.1, P.dur - c.start)); });
-  undoStack = []; redoStack = []; updUndo(); sel = null; cursorT = 0; zoomK = 0; $('#zoom').value = 0;
+  undoStack = []; redoStack = []; updUndo(); sel = null; cursorT = 0; zoomK = 0; activeTrack = 0; $('#zoom').value = 0;
   /* own videos can play their own sound through the mix */
   vid.muted = !scene.own;
   $('#vsoundWrap').hidden = !scene.own; $('#vsound').value = P.videoVol || 0;
